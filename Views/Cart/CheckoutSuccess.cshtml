@@ -1,0 +1,94 @@
+@model AspNetMvcApp.Models.Order
+@{
+    ViewData["Title"] = "Đặt Hàng Thành Công - KHA Sport";
+}
+
+<div class="auth-container" style="min-height: 80vh;">
+    <div class="auth-card" style="max-width: 600px; padding: 3rem 2rem; text-align: center; border-radius: 28px;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(0, 166, 81, 0.1); border: 2px solid rgba(0, 166, 81, 0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: #00a651; font-size: 2.5rem; animation: pulse 2s infinite;">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+        <h1 class="auth-title" style="font-size: 2rem; color: var(--text-primary); margin-bottom: 0.5rem; font-family: 'Plus Jakarta Sans', sans-serif;">Đặt Hàng Thành Công!</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; max-width: 480px; margin: 0 auto 2rem;">
+            Cảm ơn bạn đã lựa chọn KHA Sport. Đơn đặt hàng của bạn đã được ghi nhận và đang chờ xử lý từ phía quản trị viên.
+        </p>
+
+        <!-- Thông tin chi tiết đơn hàng -->
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-light); border-radius: 16px; padding: 1.5rem; text-align: left; margin-bottom: 2rem;">
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; color: var(--text-primary);">
+                📋 Chi tiết đơn hàng #@Model.Id
+            </h4>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Khách hàng:</span>
+                    <strong style="color: var(--text-primary);">@Model.CustomerName</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Số điện thoại:</span>
+                    <strong style="color: var(--text-primary);">@Model.Phone</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Địa chỉ giao:</span>
+                    <strong style="color: var(--text-primary); text-align: right; max-width: 70%;">@Model.Address</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Ngày đặt:</span>
+                    <strong style="color: var(--text-primary);">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Trạng thái:</span>
+                    <span class="badge" style="background: rgba(255, 107, 0, 0.15); color: #ff6b00; padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 600; font-size: 0.8rem;">
+                        @(Model.Status == "Pending" ? "Chờ xử lý" : Model.Status)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Danh sách sản phẩm mua -->
+            <div style="margin-top: 1.5rem; border-top: 1px dashed var(--border-light); padding-top: 1rem;">
+                <h5 style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Sản phẩm đã mua</h5>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    @foreach (var detail in Model.OrderDetails)
+                    {
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                            <span style="color: var(--text-primary);">@detail.Product?.Name <span style="color: var(--text-secondary);">x @detail.Quantity</span></span>
+                            <span style="color: var(--text-primary); font-weight: 600;">@((detail.Price * detail.Quantity).ToString("#,##0")) đ</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.VoucherCode))
+            {
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-top: 1rem; border-top: 1px dashed var(--border-light); padding-top: 1rem;">
+                    <span style="color: var(--text-secondary);">Mã giảm giá:</span>
+                    <strong style="color: #ffd700;">@Model.VoucherCode</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-top: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Số tiền chiết khấu:</span>
+                    <strong style="color: #ef4444;">-@(Model.DiscountAmount.ToString("#,##0")) đ</strong>
+                </div>
+            }
+
+            <div style="display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; border-top: 1px solid var(--border-light); padding-top: 1rem; margin-top: 1rem; color: var(--text-primary);">
+                <span>Tổng thanh toán:</span>
+                <span style="color: #00a651;">@(Model.TotalAmount.ToString("#,##0")) đ</span>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="@Url.Action("Index", "Products")" class="btn-primary-custom" style="text-decoration: none; padding: 0.75rem 1.5rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem;">
+                <i class="fa-solid fa-basket-shopping"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@keyframes pulse {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 166, 81, 0.4); }
+        70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(0, 166, 81, 0); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 166, 81, 0); }
+    }
+</style>

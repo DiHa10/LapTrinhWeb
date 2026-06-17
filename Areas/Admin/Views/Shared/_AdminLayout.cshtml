@@ -292,6 +292,16 @@
     </style>
 </head>
 <body class="theme-light">
+    <!-- Anti-flicker inline theme script -->
+    <script>
+        (function () {
+            var savedTheme = localStorage.getItem("theme");
+            if (savedTheme) {
+                document.body.classList.remove("theme-light", "theme-dark");
+                document.body.classList.add(savedTheme);
+            }
+        })();
+    </script>
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="toast-success">
@@ -351,11 +361,38 @@
                     Sản Phẩm
                 </a>
 
-                <a asp-area="Admin" asp-controller="User" asp-action="Index"
-                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" ? "active" : "")">
-                    <i class="fa-solid fa-users-gear"></i>
-                    Tài Khoản
+                <a asp-area="Admin" asp-controller="CategoryManagement" asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CategoryManagement" ? "active" : "")">
+                    <i class="fa-solid fa-tags"></i>
+                    Danh Mục
                 </a>
+
+                <a asp-area="Admin" asp-controller="OrderManagement" asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "OrderManagement" ? "active" : "")">
+                    <i class="fa-solid fa-receipt"></i>
+                    Đơn Hàng
+                </a>
+
+                <a asp-area="Admin" asp-controller="VoucherManagement" asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "VoucherManagement" ? "active" : "")">
+                    <i class="fa-solid fa-ticket"></i>
+                    Voucher
+                </a>
+
+                <a asp-area="Admin" asp-controller="ReviewManagement" asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ReviewManagement" ? "active" : "")">
+                    <i class="fa-solid fa-comments"></i>
+                    Đánh Giá
+                </a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-area="Admin" asp-controller="User" asp-action="Index"
+                       class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" ? "active" : "")">
+                        <i class="fa-solid fa-users-gear"></i>
+                        Tài Khoản
+                    </a>
+                }
             </nav>
 
             <div class="sidebar-footer">

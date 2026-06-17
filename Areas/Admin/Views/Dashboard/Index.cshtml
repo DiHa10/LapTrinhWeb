@@ -192,7 +192,130 @@
     </div>
 </div>
 
+<!-- Sales Stats Cards & Charts -->
+<h2 class="section-title" style="margin-top: 2.5rem;"><i class="fa-solid fa-chart-line"></i> Báo Cáo Doanh Thu & Bán Hàng</h2>
+<div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="stat-item" style="background: linear-gradient(135deg, rgba(0, 166, 81, 0.08) 0%, rgba(16, 185, 129, 0.03) 100%), var(--bg-dark-card);">
+        <div class="stat-item-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+        <div class="stat-item-value" style="color: #00c853;">@(((decimal)ViewBag.TotalSalesAmount).ToString("#,##0")) đ</div>
+        <div class="stat-item-label">Tổng Doanh Thu (Đơn hàng thành công)</div>
+    </div>
+    <div class="stat-item" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(37, 99, 235, 0.03) 100%), var(--bg-dark-card);">
+        <div class="stat-item-icon" style="background: rgba(59, 130, 246, 0.15); color: var(--accent-blue);">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div class="stat-item-value" style="color: #3b82f6;">@ViewBag.TotalOrdersCount</div>
+        <div class="stat-item-label">Đơn Hàng Giao Thành Công</div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="stat-item h-100">
+            <h3 class="stat-item-label" style="font-size: 1rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary);"><i class="fa-solid fa-calendar-day"></i> Doanh thu 7 ngày gần nhất</h3>
+            <div style="position: relative; height: 250px; width: 100%;">
+                <canvas id="dailySalesChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="stat-item h-100">
+            <h3 class="stat-item-label" style="font-size: 1rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary);"><i class="fa-solid fa-calendar-days"></i> Doanh thu 6 tháng gần nhất</h3>
+            <div style="position: relative; height: 250px; width: 100%;">
+                <canvas id="monthlySalesChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Daily Sales Chart
+        const dailyCtx = document.getElementById('dailySalesChart').getContext('2d');
+        const dailyLabels = @Html.Raw(Json.Serialize(ViewBag.DailySalesLabels));
+        const dailyData = @Html.Raw(Json.Serialize(ViewBag.DailySalesData));
+
+        new Chart(dailyCtx, {
+            type: 'line',
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: 'Doanh thu (đ)',
+                    data: dailyData,
+                    borderColor: '#00c853',
+                    backgroundColor: 'rgba(0, 200, 83, 0.08)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#00c853',
+                    pointBorderColor: '#fff',
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: 'rgba(255, 255, 255, 0.6)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: 'rgba(255, 255, 255, 0.6)' }
+                    }
+                }
+            }
+        });
+
+        // Monthly Sales Chart
+        const monthlyCtx = document.getElementById('monthlySalesChart').getContext('2d');
+        const monthlyLabels = @Html.Raw(Json.Serialize(ViewBag.MonthlySalesLabels));
+        const monthlyData = @Html.Raw(Json.Serialize(ViewBag.MonthlySalesData));
+
+        new Chart(monthlyCtx, {
+            type: 'bar',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'Doanh thu (đ)',
+                    data: monthlyData,
+                    backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                    hoverBackgroundColor: '#3b82f6',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: 'rgba(255, 255, 255, 0.6)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: 'rgba(255, 255, 255, 0.6)' }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
 <!-- Stock Overview -->
+<h2 class="section-title" style="margin-top: 2.5rem;"><i class="fa-solid fa-warehouse"></i> Tình Trạng Kho Hàng</h2>
 <div class="stats-row" style="grid-template-columns: repeat(3, 1fr);">
     <div class="stat-item">
         <div class="stat-item-icon" style="background: rgba(16, 185, 129, 0.12); color: var(--accent-emerald);">

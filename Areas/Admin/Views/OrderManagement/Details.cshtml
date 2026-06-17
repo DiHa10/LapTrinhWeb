@@ -1,0 +1,278 @@
+@model AspNetMvcApp.Models.Order
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Hàng #" + Model.Id;
+}
+
+<style>
+    .pm-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.75rem;
+    }
+
+    .pm-header h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .pm-btn-back {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-light);
+        color: var(--text-primary);
+        padding: 0.6rem 1.1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        font-family: 'Outfit', sans-serif;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .pm-btn-back:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-primary);
+    }
+
+    body.theme-light .pm-btn-back {
+        background: #ffffff;
+        border-color: #e0e7e0;
+    }
+    body.theme-light .pm-btn-back:hover {
+        background: #f0f7f0;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .details-card {
+        background: var(--bg-dark-card);
+        border: 1px solid var(--border-light);
+        border-radius: 20px;
+        padding: 1.75rem;
+        backdrop-filter: var(--glass-blur);
+    }
+
+    .details-card h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 1.25rem;
+        color: var(--text-primary);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        border-bottom: 1px solid var(--border-light);
+        padding-bottom: 0.5rem;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        font-size: 0.9rem;
+    }
+
+    .info-label {
+        color: var(--text-secondary);
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: var(--text-primary);
+        text-align: right;
+    }
+
+    .order-items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.5rem;
+    }
+
+    .order-items-table th {
+        padding: 0.75rem 1rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border-light);
+        text-align: left;
+    }
+
+    .order-items-table td {
+        padding: 0.75rem 1rem;
+        font-size: 0.88rem;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-primary);
+        vertical-align: middle;
+    }
+
+    .order-items-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .product-thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        object-fit: cover;
+        border: 1px solid var(--border-light);
+    }
+
+    .pm-badge {
+        padding: 0.25rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .pm-badge-pending {
+        background: rgba(255, 107, 0, 0.1);
+        color: #ff6b00;
+        border: 1px solid rgba(255, 107, 0, 0.2);
+    }
+
+    .pm-badge-processing {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .pm-badge-shipped {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--accent-emerald);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .pm-badge-cancelled {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+</style>
+
+<div class="pm-header">
+    <div>
+        <h1>Chi Tiết Đơn Hàng #@Model.Id</h1>
+    </div>
+    <a asp-action="Index" class="pm-btn-back">
+        <i class="fa-solid fa-arrow-left"></i> Trở lại danh sách
+    </a>
+</div>
+
+<div class="details-grid">
+    <!-- Cột 1: Sản phẩm & Thông tin vận chuyển -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="details-card">
+            <h3>📦 Thông tin sản phẩm</h3>
+            <table class="order-items-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th style="width: 100px;">Đơn giá</th>
+                        <th style="width: 80px; text-align: center;">SL</th>
+                        <th style="width: 120px; text-align: right;">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var detail in Model.OrderDetails)
+                    {
+                        <tr>
+                            <td>
+                                <img src="~/product/images/@detail.Product?.ImagePath" class="product-thumb" alt="@detail.Product?.Name" />
+                            </td>
+                            <td style="font-weight: 600; font-family: 'Outfit', sans-serif;">
+                                @detail.Product?.Name
+                            </td>
+                            <td>@(detail.Price.ToString("#,##0")) đ</td>
+                            <td style="text-align: center;">@detail.Quantity</td>
+                            <td style="text-align: right; font-weight: 600;">@((detail.Price * detail.Quantity).ToString("#,##0")) đ</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            
+            <div style="border-top: 1px solid var(--border-light); margin-top: 1.5rem; padding-top: 1.25rem; display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">
+                <span>Tổng cộng:</span>
+                <span style="color: #00a651;">@(Model.TotalAmount.ToString("#,##0")) đ</span>
+            </div>
+        </div>
+
+        <div class="details-card">
+            <h3>🚚 Thông tin giao hàng</h3>
+            <div class="info-row">
+                <span class="info-label">Người nhận hàng:</span>
+                <span class="info-value">@Model.CustomerName</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Số điện thoại:</span>
+                <span class="info-value">@Model.Phone</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Địa chỉ giao hàng:</span>
+                <span class="info-value" style="max-width: 65%;">@Model.Address</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Tài khoản đặt hàng:</span>
+                <span class="info-value">@(string.IsNullOrEmpty(Model.UserId) ? "Mua hàng ẩn danh (Guest)" : "Tài khoản liên kết (#" + Model.UserId + ")")</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột 2: Cập nhật trạng thái đơn hàng -->
+    <div>
+        <div class="details-card">
+            <h3>⚡ Trạng thái đơn hàng</h3>
+            
+            <div style="margin-bottom: 1.5rem; text-align: center; padding: 1rem; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-light); border-radius: 12px;">
+                <span style="font-size: 0.82rem; color: var(--text-secondary); display: block; margin-bottom: 0.25rem;">Trạng thái hiện tại</span>
+                @if (Model.Status == "Pending")
+                {
+                    <span class="pm-badge pm-badge-pending" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">Chờ xử lý (Pending)</span>
+                }
+                else if (Model.Status == "Processing")
+                {
+                    <span class="pm-badge pm-badge-processing" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">Đang xử lý (Processing)</span>
+                }
+                else if (Model.Status == "Shipped")
+                {
+                    <span class="pm-badge pm-badge-shipped" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">Đã giao hàng (Shipped)</span>
+                }
+                else if (Model.Status == "Cancelled")
+                {
+                    <span class="pm-badge pm-badge-cancelled" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">Đã hủy đơn (Cancelled)</span>
+                }
+            </div>
+
+            <form method="post" asp-action="UpdateStatus">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                
+                <div class="form-group">
+                    <label for="status" class="form-label" style="font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem; display: block; font-size: 0.85rem;">Cập nhật trạng thái đơn hàng</label>
+                    <select id="status" name="status" class="form-control" style="width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border-light); border-radius: 10px; padding: 0.75rem 1rem; color: var(--text-primary); font-size: 0.9rem; outline: none;">
+                        <!option value="Pending" @(Model.Status == "Pending" ? "selected" : "")>Chờ xử lý (Pending)</!option>
+                        <!option value="Processing" @(Model.Status == "Processing" ? "selected" : "")>Đang xử lý (Processing)</!option>
+                        <!option value="Shipped" @(Model.Status == "Shipped" ? "selected" : "")>Đã giao hàng (Shipped)</!option>
+                        <!option value="Cancelled" @(Model.Status == "Cancelled" ? "selected" : "")>Hủy đơn hàng (Cancelled)</!option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <button type="submit" class="btn-primary-custom justify-content-center w-100 py-3" style="border-radius: 12px; font-weight: 600; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                        <i class="fa-solid fa-floppy-disk"></i> Lưu Cập Nhật
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

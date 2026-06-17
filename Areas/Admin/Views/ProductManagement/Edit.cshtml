@@ -195,6 +195,7 @@
     </div>
 
     <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="validation-error" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 10px; list-style-type: none;"></div>
         <input type="hidden" asp-for="Id" />
 
         <div class="form-group">

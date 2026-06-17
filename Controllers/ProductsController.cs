@@ -45,7 +45,7 @@ public class ProductsController : Controller
         };
 
         // 5. Calculate pagination math
-        const int pageSize = 6;
+        const int pageSize = 8;
         var totalItems = await query.CountAsync();
         var totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
         
@@ -78,16 +78,69 @@ public class ProductsController : Controller
     [Route("product/detail/{id}")]
     public async Task<IActionResult> Details(int id)
     {
-        // 1. Fetch the product by Id with its Category and Images
+        // 1. Fetch the product by Id with its Category, Images, and Reviews
         var product = await _context.Products
             .Include(p => p.Category)
             .Include(p => p.ProductImages)
+            .Include(p => p.ProductReviews)
             .FirstOrDefaultAsync(p => p.Id == id);
+
+        bool hasPurchased = false;
+        bool alreadyReviewed = false;
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            hasPurchased = await _context.Orders
+                .Where(o => o.UserId == userId)
+                .AnyAsync(o => o.OrderDetails.Any(od => od.ProductId == id));
+            alreadyReviewed = await _context.ProductReviews
+                .AnyAsync(r => r.ProductId == id && r.UserId == userId);
+        }
+        ViewBag.HasPurchased = hasPurchased;
+        ViewBag.AlreadyReviewed = alreadyReviewed;
 
         if (product == null)
         {
             return NotFound();
         }
+
+        // Handle Recently Viewed Products Cookie
+        var recentlyViewedList = new List<int>();
+        var cookieVal = Request.Cookies["RecentlyViewedProducts"];
+        if (!string.IsNullOrEmpty(cookieVal))
+        {
+            recentlyViewedList = cookieVal.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => int.TryParse(s, out var parsedId) ? parsedId : 0)
+                .Where(n => n > 0)
+                .ToList();
+        }
+
+        // Get IDs excluding current product for display
+        var viewIds = recentlyViewedList.Where(x => x != id).Take(4).ToList();
+        var recentlyViewedProducts = new List<Product>();
+        if (viewIds.Any())
+        {
+            var productsInDb = await _context.Products
+                .Include(p => p.Category)
+                .Where(p => viewIds.Contains(p.Id))
+                .ToListAsync();
+            recentlyViewedProducts = viewIds
+                .Select(vId => productsInDb.FirstOrDefault(p => p.Id == vId))
+                .Where(p => p != null)
+                .ToList()!;
+        }
+        ViewBag.RecentlyViewed = recentlyViewedProducts;
+
+        // Update cookie with current product at the front
+        recentlyViewedList.Remove(id);
+        recentlyViewedList.Insert(0, id);
+        var newCookieVal = string.Join(",", recentlyViewedList.Take(5));
+        Response.Cookies.Append("RecentlyViewedProducts", newCookieVal, new CookieOptions 
+        { 
+            Expires = DateTimeOffset.UtcNow.AddDays(7),
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax
+        });
 
         // 2. Fetch related products from the same category, excluding current product, taking 3 items
         var relatedProducts = await _context.Products

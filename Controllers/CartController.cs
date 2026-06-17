@@ -4,6 +4,7 @@ using AspNetMvcApp.Models;
 using AspNetMvcApp.Helpers;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace AspNetMvcApp.Controllers;
@@ -17,140 +18,169 @@ public class CartController : Controller
         _context = context;
     }
 
-    // GET: /Cart
-    public IActionResult Index()
+    private string? GetUserId()
     {
-        var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>("Cart") ?? new List<CartItem>();
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        }
+        return null;
+    }
+
+    private async Task<List<CartItem>> GetCartAsync()
+    {
+        var userId = GetUserId();
+        if (userId != null)
+        {
+            return await _context.CartItems
+                .Where(c => c.UserId == userId)
+                .ToListAsync();
+        }
+        return HttpContext.Session.GetObjectFromJson<List<CartItem>>("Cart") ?? new List<CartItem>();
+    }
+
+    // GET: /Cart
+    public async Task<IActionResult> Index()
+    {
+        var cart = await GetCartAsync();
         ViewBag.CartTotal = cart.Sum(item => item.TotalPrice);
         return View(cart);
     }
 
-    // POST: /Cart/AddToCart
-    [HttpPost]
-    public async Task<IActionResult> AddToCart(int productId, int quantity = 1)
+    // GET: /Cart/Checkout
+    [HttpGet]
+    public async Task<IActionResult> Checkout()
     {
-        var product = await _context.Products.FindAsync(productId);
-        if (product == null)
+        var cart = await GetCartAsync();
+        if (!cart.Any())
+        {
+            TempData["ErrorMessage"] = "Giỏ hàng của bạn đang trống.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        ViewBag.CartTotal = cart.Sum(item => item.TotalPrice);
+        return View(cart);
+    }
+
+    // POST: /Cart/Checkout
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Checkout(string customerName, string phone, string address, string? voucherCode)
+    {
+        var cart = await GetCartAsync();
+        if (!cart.Any())
+        {
+            TempData["ErrorMessage"] = "Giỏ hàng của bạn đang trống.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (string.IsNullOrWhiteSpace(customerName) || string.IsNullOrWhiteSpace(phone) || string.IsNullOrWhiteSpace(address))
+        {
+            ModelState.AddModelError(string.Empty, "Vui lòng nhập đầy đủ thông tin giao hàng.");
+            ViewBag.CartTotal = cart.Sum(item => item.TotalPrice);
+            return View(cart);
+        }
+
+        decimal originalTotal = cart.Sum(item => item.TotalPrice);
+        decimal discountAmount = 0m;
+        string? appliedVoucher = null;
+
+        if (!string.IsNullOrWhiteSpace(voucherCode))
+        {
+            var code = voucherCode.Trim().ToUpper();
+            var voucher = await _context.Vouchers.FirstOrDefaultAsync(v => v.Code == code && v.IsActive);
+            if (voucher != null && voucher.ExpiryDate >= DateTime.UtcNow)
+            {
+                discountAmount = (originalTotal * voucher.DiscountPercentage) / 100m;
+                appliedVoucher = voucher.Code;
+            }
+        }
+
+        // Create new Order
+        var userId = GetUserId();
+        var order = new Order
+        {
+            UserId = userId,
+            CustomerName = customerName.Trim(),
+            Phone = phone.Trim(),
+            Address = address.Trim(),
+            OrderDate = DateTime.Now,
+            TotalAmount = originalTotal - discountAmount,
+            Status = "Pending",
+            VoucherCode = appliedVoucher,
+            DiscountAmount = discountAmount
+        };
+
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync(); // Generates order.Id
+
+        // Add OrderDetails
+        foreach (var item in cart)
+        {
+            var detail = new OrderDetail
+            {
+                OrderId = order.Id,
+                ProductId = item.ProductId,
+                Quantity = item.Quantity,
+                Price = item.Price
+            };
+            _context.OrderDetails.Add(detail);
+        }
+
+        await _context.SaveChangesAsync();
+
+        // Xóa giỏ hàng sau khi đặt hàng thành công
+        if (userId != null)
+        {
+            var dbCartItems = await _context.CartItems.Where(c => c.UserId == userId).ToListAsync();
+            _context.CartItems.RemoveRange(dbCartItems);
+            await _context.SaveChangesAsync();
+        }
+        HttpContext.Session.Remove("Cart");
+
+        return RedirectToAction(nameof(CheckoutSuccess), new { id = order.Id });
+    }
+
+    // GET: /Cart/CheckoutSuccess/{id}
+    [HttpGet]
+    public async Task<IActionResult> CheckoutSuccess(int id)
+    {
+        var order = await _context.Orders
+            .Include(o => o.OrderDetails)
+            .ThenInclude(od => od.Product)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null)
         {
             return NotFound();
         }
 
-        var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>("Cart") ?? new List<CartItem>();
-        var cartItem = cart.FirstOrDefault(item => item.ProductId == productId);
-
-        if (cartItem != null)
-        {
-            cartItem.Quantity += quantity;
-        }
-        else
-        {
-            cart.Add(new CartItem
-            {
-                ProductId = product.Id,
-                ProductName = product.Name,
-                ImagePath = product.ImagePath,
-                Price = product.Price,
-                Quantity = quantity
-            });
-        }
-
-        HttpContext.Session.SetObjectAsJson("Cart", cart);
-        var totalQuantity = cart.Sum(item => item.Quantity);
-
-        // Check if request is AJAX
-        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-        {
-            return Json(new { success = true, cartCount = totalQuantity });
-        }
-
-        TempData["SuccessMessage"] = "Đã thêm sản phẩm vào giỏ hàng!";
-        return RedirectToAction("Index", "Products");
+        return View(order);
     }
 
-    // POST: /Cart/UpdateQuantity
-    [HttpPost]
-    public IActionResult UpdateQuantity(int productId, int quantity)
-    {
-        var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>("Cart") ?? new List<CartItem>();
-        var cartItem = cart.FirstOrDefault(item => item.ProductId == productId);
-
-        if (cartItem != null)
-        {
-            if (quantity <= 0)
-            {
-                cart.Remove(cartItem);
-            }
-            else
-            {
-                cartItem.Quantity = quantity;
-            }
-            HttpContext.Session.SetObjectAsJson("Cart", cart);
-        }
-
-        var totalQuantity = cart.Sum(item => item.Quantity);
-        var cartTotal = cart.Sum(item => item.TotalPrice);
-        var itemTotal = cartItem != null ? cartItem.TotalPrice : 0;
-
-        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-        {
-            return Json(new 
-            { 
-                success = true, 
-                cartCount = totalQuantity, 
-                itemTotal = itemTotal, 
-                cartTotal = cartTotal,
-                removed = quantity <= 0
-            });
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // POST: /Cart/RemoveItem
-    [HttpPost]
-    public IActionResult RemoveItem(int productId)
-    {
-        var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>("Cart") ?? new List<CartItem>();
-        var cartItem = cart.FirstOrDefault(item => item.ProductId == productId);
-
-        if (cartItem != null)
-        {
-            cart.Remove(cartItem);
-            HttpContext.Session.SetObjectAsJson("Cart", cart);
-        }
-
-        var totalQuantity = cart.Sum(item => item.Quantity);
-        var cartTotal = cart.Sum(item => item.TotalPrice);
-
-        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-        {
-            return Json(new { success = true, cartCount = totalQuantity, cartTotal = cartTotal });
-        }
-
-        TempData["SuccessMessage"] = "Đã xóa sản phẩm khỏi giỏ hàng!";
-        return RedirectToAction(nameof(Index));
-    }
-
-    // POST: /Cart/ClearCart
-    [HttpPost]
-    public IActionResult ClearCart()
-    {
-        HttpContext.Session.Remove("Cart");
-        
-        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-        {
-            return Json(new { success = true, cartCount = 0, cartTotal = 0 });
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // GET: /Cart/GetCartCount
+    // GET: /Cart/Invoice/{id}
     [HttpGet]
-    public IActionResult GetCartCount()
+    public async Task<IActionResult> Invoice(int id)
     {
-        var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>("Cart") ?? new List<CartItem>();
-        var totalQuantity = cart.Sum(item => item.Quantity);
-        return Json(new { cartCount = totalQuantity });
+        var order = await _context.Orders
+            .Include(o => o.OrderDetails)
+            .ThenInclude(od => od.Product)
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null)
+        {
+            return NotFound();
+        }
+
+        var userId = GetUserId();
+        bool isAdminOrEmployee = User.IsInRole("Admin") || User.IsInRole("Employee");
+        if (!isAdminOrEmployee && order.UserId != userId)
+        {
+            return Forbid();
+        }
+
+        return View(order);
     }
+
+
 }

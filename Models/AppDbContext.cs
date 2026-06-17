@@ -14,10 +14,29 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<Product> Products { get; set; } = null!;
     public DbSet<Category> Categories { get; set; } = null!;
     public DbSet<ProductImage> ProductImages { get; set; } = null!;
+    public DbSet<Order> Orders { get; set; } = null!;
+    public DbSet<OrderDetail> OrderDetails { get; set; } = null!;
+    public DbSet<CartItem> CartItems { get; set; } = null!;
+    public DbSet<ProductReview> ProductReviews { get; set; } = null!;
+    public DbSet<Voucher> Vouchers { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Configure Order-OrderDetail One-to-Many Relationship
+        modelBuilder.Entity<OrderDetail>()
+            .HasOne(od => od.Order)
+            .WithMany(o => o.OrderDetails)
+            .HasForeignKey(od => od.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Configure Product-OrderDetail Relationship
+        modelBuilder.Entity<OrderDetail>()
+            .HasOne(od => od.Product)
+            .WithMany()
+            .HasForeignKey(od => od.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Configure Category-Product One-to-Many Relationship
         modelBuilder.Entity<Product>()
@@ -212,9 +231,15 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
             new ProductImage { Id = 27, ProductId = 9, ImagePath = "yonex_astrox_100zz.png", DisplayOrder = 2 },
 
             // Product 10: Áo Thun Cầu Lông Yonex
-            new ProductImage { Id = 28, ProductId = 10, ImagePath = "yonex_shirt.png", DisplayOrder = 0 },
-            new ProductImage { Id = 29, ProductId = 10, ImagePath = "yonex_astrox_100zz.png", DisplayOrder = 1 },
+            new ProductImage { Id = 29, ProductId = 10, ImagePath = "yonex_shirt.png", DisplayOrder = 1 },
             new ProductImage { Id = 30, ProductId = 10, ImagePath = "yonex_as50.png", DisplayOrder = 2 }
+        );
+
+        // Seed Vouchers
+        modelBuilder.Entity<Voucher>().HasData(
+            new Voucher { Id = 1, Code = "KHASPORT10", DiscountPercentage = 10, ExpiryDate = DateTime.UtcNow.AddDays(30), IsActive = true },
+            new Voucher { Id = 2, Code = "AOXINH", DiscountPercentage = 20, ExpiryDate = DateTime.UtcNow.AddDays(30), IsActive = true },
+            new Voucher { Id = 3, Code = "GIAMGIA5", DiscountPercentage = 5, ExpiryDate = DateTime.UtcNow.AddDays(30), IsActive = true }
         );
     }
 }

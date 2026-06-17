@@ -1,0 +1,169 @@
+@model List<AspNetMvcApp.Models.CartItem>
+@{
+    ViewData["Title"] = "Đặt Hàng - KHA Sport";
+}
+
+<div class="dashboard-heading-sec">
+    <div class="welcome-msg">
+        <a href="@Url.Action("Index", "Cart")" class="btn-secondary-custom d-inline-flex align-items-center" style="gap: 0.5rem; text-decoration: none; padding: 0.5rem 1.1rem; border-radius: 10px;">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại Giỏ hàng
+        </a>
+        <h1 style="margin-top: 1rem; font-size: 2.2rem;">Thông Tin Đặt Hàng</h1>
+    </div>
+</div>
+
+<div class="cart-container">
+    <div class="details-glow" style="top: -100px; right: -100px; width: 300px; height: 300px; background: var(--grad-primary); filter: blur(100px); opacity: 0.1; position: absolute; pointer-events: none;"></div>
+
+    <div class="cart-grid">
+        <!-- Cột 1: Thông tin giao hàng -->
+        <div class="cart-table-card" style="padding: 2rem; border-radius: 20px;">
+            <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-primary); font-family: 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-truck-fast" style="color: #00a651;"></i> Thông tin giao hàng
+            </h3>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger" style="border-radius: 12px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; font-size: 0.9rem; padding: 1rem; margin-bottom: 1.5rem;">
+                    <div asp-validation-summary="All"></div>
+                </div>
+            }
+
+            <form method="post" asp-action="Checkout" asp-controller="Cart" id="checkoutForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="appliedVoucherCode" name="voucherCode" value="" />
+
+                <div class="mb-4">
+                    <label for="customerName" class="form-label" style="font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem; display: block; font-size: 0.9rem;">Họ và tên người nhận</label>
+                    <input type="text" id="customerName" name="customerName" class="form-control" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); border-radius: 12px; padding: 0.8rem 1rem; color: var(--text-primary); outline: none; width: 100%;" placeholder="Nhập đầy đủ họ và tên" required value="@User.Identity?.Name" />
+                </div>
+
+                <div class="mb-4">
+                    <label for="phone" class="form-label" style="font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem; display: block; font-size: 0.9rem;">Số điện thoại</label>
+                    <input type="tel" id="phone" name="phone" class="form-control" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); border-radius: 12px; padding: 0.8rem 1rem; color: var(--text-primary); outline: none; width: 100%;" placeholder="Nhập số điện thoại nhận hàng" required />
+                </div>
+
+                <div class="mb-4">
+                    <label for="address" class="form-label" style="font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem; display: block; font-size: 0.9rem;">Địa chỉ nhận hàng</label>
+                    <textarea id="address" name="address" rows="3" class="form-control" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); border-radius: 12px; padding: 0.8rem 1rem; color: var(--text-primary); outline: none; width: 100%; resize: none;" placeholder="Địa chỉ chi tiết (Số nhà, Tên đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố)" required></textarea>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <button type="submit" class="btn-primary-custom justify-content-center w-100 py-3" style="border-radius: 12px; font-weight: 600; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; border: none; cursor: pointer;">
+                        <i class="fa-solid fa-circle-check"></i> Xác nhận Đặt hàng
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Cột 2: Tóm tắt đơn hàng -->
+        <div class="cart-summary-card" style="border-radius: 20px;">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-primary); font-family: 'Plus Jakarta Sans', sans-serif;">
+                ⚡ Đơn hàng của bạn
+            </h3>
+            
+            <div style="max-height: 250px; overflow-y: auto; margin-bottom: 1.5rem; padding-right: 0.5rem;">
+                @foreach (var item in Model)
+                {
+                    <div style="display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border-light);">
+                        <img src="~/product/images/@item.ImagePath" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-light);" />
+                        <div style="flex: 1;">
+                            <h4 style="font-size: 0.88rem; font-weight: 600; margin: 0; color: var(--text-primary); line-height: 1.2;">@item.ProductName</h4>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Số lượng: @item.Quantity</span>
+                        </div>
+                        <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">@(item.TotalPrice.ToString("#,##0")) đ</span>
+                    </div>
+                }
+            </div>
+
+            <!-- Voucher / Coupon Code input -->
+            <div style="margin-top: 1.5rem; margin-bottom: 1.5rem; padding: 1.2rem; border: 1px dashed var(--border-light); border-radius: 16px; background: rgba(255,255,255,0.01);">
+                <label for="voucherInput" style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">
+                    <i class="fa-solid fa-ticket" style="color: #ffd700;"></i> Mã Giảm Giá (Voucher)
+                </label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="voucherInput" class="form-control" placeholder="Ví dụ: KHASPORT10" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); border-radius: 8px; padding: 0.5rem; color: var(--text-primary); text-transform: uppercase; flex: 1; outline: none; font-size: 0.9rem;" />
+                    <button type="button" id="btnApplyVoucher" class="btn-primary-custom" style="padding: 0.5rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
+                        Áp dụng
+                    </button>
+                </div>
+                <div id="voucherStatusMessage" style="font-size: 0.85rem; margin-top: 0.5rem; display: none; font-weight: 500;"></div>
+            </div>
+
+            <div class="summary-row">
+                <span>Tạm tính</span>
+                <span>@(ViewBag.CartTotal.ToString("#,##0")) đ</span>
+            </div>
+            <div class="summary-row" id="discountRow" style="display: none;">
+                <span>Giảm giá (<span id="discountPercentage">0</span>%)</span>
+                <span style="color: #ef4444;" id="discountAmountText">-0 đ</span>
+            </div>
+            <div class="summary-row">
+                <span>Phí giao hàng</span>
+                <span style="color: var(--accent-emerald); font-weight: 600;">Miễn phí</span>
+            </div>
+            <div class="summary-total-row" style="margin-top: 1rem; padding-top: 1rem;">
+                <span>Tổng thanh toán</span>
+                <span class="summary-total-price" id="finalTotalText" style="font-size: 1.4rem;">@(ViewBag.CartTotal.ToString("#,##0")) đ</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const cartTotalAmount = @(ViewBag.CartTotal);
+        
+        document.getElementById('btnApplyVoucher').addEventListener('click', async function() {
+            const voucherInput = document.getElementById('voucherInput');
+            const statusMsg = document.getElementById('voucherStatusMessage');
+            const code = voucherInput.value.trim().toUpperCase();
+
+            if (!code) {
+                statusMsg.style.display = 'block';
+                statusMsg.style.color = '#ef4444';
+                statusMsg.innerText = 'Vui lòng nhập mã giảm giá.';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/cart/apply-voucher', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code })
+                });
+
+                const result = await response.json();
+                if (response.ok && result.success) {
+                    statusMsg.style.display = 'block';
+                    statusMsg.style.color = '#10b981';
+                    statusMsg.innerText = result.message;
+
+                    document.getElementById('appliedVoucherCode').value = result.code;
+                    document.getElementById('discountPercentage').innerText = result.discountPercentage;
+                    document.getElementById('discountAmountText').innerText = '-' + Number(result.discountAmount).toLocaleString('vi-VN') + ' đ';
+                    document.getElementById('discountRow').style.display = 'flex';
+                    document.getElementById('finalTotalText').innerText = Number(result.newTotal).toLocaleString('vi-VN') + ' đ';
+                    
+                    voucherInput.disabled = true;
+                    document.getElementById('btnApplyVoucher').disabled = true;
+                } else {
+                    statusMsg.style.display = 'block';
+                    statusMsg.style.color = '#ef4444';
+                    statusMsg.innerText = result.message || 'Không thể áp dụng mã giảm giá.';
+                    
+                    document.getElementById('appliedVoucherCode').value = '';
+                    document.getElementById('discountRow').style.display = 'none';
+                    document.getElementById('finalTotalText').innerText = Number(cartTotalAmount).toLocaleString('vi-VN') + ' đ';
+                }
+            } catch (error) {
+                console.error('Error applying voucher:', error);
+                statusMsg.style.display = 'block';
+                statusMsg.style.color = '#ef4444';
+                statusMsg.innerText = 'Đã xảy ra lỗi khi áp dụng mã giảm giá.';
+            }
+        });
+    </script>
+}

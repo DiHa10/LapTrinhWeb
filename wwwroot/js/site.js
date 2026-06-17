@@ -18,14 +18,16 @@ document.addEventListener("DOMContentLoaded", function () {
     // 2. Adjust toggle button icon states initially
     updateThemeIcons();
 
-    // 3. Add click event listener to the switcher button
+    // 3. Add click event listener to the switcher button with robust class toggling
     themeBtn.addEventListener("click", function () {
-        if (body.classList.contains("theme-light")) {
-            body.classList.replace("theme-light", "theme-dark");
-            localStorage.setItem("theme", "theme-dark");
-        } else {
-            body.classList.replace("theme-dark", "theme-light");
+        if (body.classList.contains("theme-dark")) {
+            body.classList.remove("theme-dark");
+            body.classList.add("theme-light");
             localStorage.setItem("theme", "theme-light");
+        } else {
+            body.classList.remove("theme-light");
+            body.classList.add("theme-dark");
+            localStorage.setItem("theme", "theme-dark");
         }
         updateThemeIcons();
     });
@@ -71,8 +73,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // Toast Notification System
     const toastContainer = document.getElementById("toastContainer");
     
-    function showToast(message, type = "success") {
-        if (!toastContainer) return;
+    window.showToast = function(message, type = "success") {
+        const container = toastContainer || document.getElementById("toastContainer");
+        if (!container) return;
         
         const toast = document.createElement("div");
         toast.className = "toast-custom";
@@ -81,6 +84,12 @@ document.addEventListener("DOMContentLoaded", function () {
         if (type === "error") {
             iconHtml = '<i class="fa-solid fa-circle-exclamation toast-icon-custom" style="color: #ef4444;"></i>';
             toast.style.borderLeftColor = "#ef4444";
+        } else if (type === "info") {
+            iconHtml = '<i class="fa-solid fa-circle-info toast-icon-custom" style="color: #3b82f6;"></i>';
+            toast.style.borderLeftColor = "#3b82f6";
+        } else if (type === "warning") {
+            iconHtml = '<i class="fa-solid fa-triangle-exclamation toast-icon-custom" style="color: #f59e0b;"></i>';
+            toast.style.borderLeftColor = "#f59e0b";
         }
         
         toast.innerHTML = `
@@ -91,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
             </button>
         `;
         
-        toastContainer.appendChild(toast);
+        container.appendChild(toast);
         
         // Trigger reflow to start transition
         toast.offsetHeight;
@@ -104,7 +113,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 toast.remove();
             }, 400);
         }, 4000);
-    }
+    };
+    
+    const showToast = window.showToast;
 
     function formatVND(value) {
         return new Intl.NumberFormat('vi-VN').format(value) + ' đ';
@@ -143,12 +154,10 @@ document.addEventListener("DOMContentLoaded", function () {
         btn.disabled = true;
         
         $.ajax({
-            url: "/Cart/AddToCart",
+            url: "/api/cart/add",
             type: "POST",
-            data: { productId: productId, quantity: 1 },
-            headers: {
-                "X-Requested-With": "XMLHttpRequest"
-            },
+            contentType: "application/json",
+            data: JSON.stringify({ productId: parseInt(productId), quantity: 1 }),
             success: function (response) {
                 if (response.success) {
                     updateCartBadge(response.cartCount);
@@ -225,12 +234,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateQuantityAjax(productId, quantity, inputElement) {
         $.ajax({
-            url: "/Cart/UpdateQuantity",
+            url: "/api/cart/update",
             type: "POST",
-            data: { productId: productId, quantity: quantity },
-            headers: {
-                "X-Requested-With": "XMLHttpRequest"
-            },
+            contentType: "application/json",
+            data: JSON.stringify({ productId: parseInt(productId), quantity: parseInt(quantity) }),
             success: function (response) {
                 if (response.success) {
                     updateCartBadge(response.cartCount);
@@ -270,12 +277,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function removeItemAjax(productId) {
         $.ajax({
-            url: "/Cart/RemoveItem",
-            type: "POST",
-            data: { productId: productId },
-            headers: {
-                "X-Requested-With": "XMLHttpRequest"
-            },
+            url: "/api/cart/remove/" + productId,
+            type: "DELETE",
             success: function (response) {
                 if (response.success) {
                     updateCartBadge(response.cartCount);
@@ -305,11 +308,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function clearCartAjax() {
         $.ajax({
-            url: "/Cart/ClearCart",
-            type: "POST",
-            headers: {
-                "X-Requested-With": "XMLHttpRequest"
-            },
+            url: "/api/cart/clear",
+            type: "DELETE",
             success: function (response) {
                 if (response.success) {
                     updateCartBadge(0);
@@ -358,6 +358,142 @@ document.addEventListener("DOMContentLoaded", function () {
                 emptyState.style.opacity = "1";
                 emptyState.style.transform = "translateY(0)";
             }
+        }
+    }
+
+    // --- CHATBOT WIDGET INTERACTION SYSTEM ---
+    const chatbotBubble = document.getElementById("chatbotBubble");
+    const chatbotBox = document.getElementById("chatbotBox");
+    const chatbotCloseBtn = document.getElementById("chatbotCloseBtn");
+    const chatbotForm = document.getElementById("chatbotForm");
+    const chatbotInput = document.getElementById("chatbotInput");
+    const chatbotBody = document.getElementById("chatbotBody");
+
+    if (chatbotBubble && chatbotBox && chatbotCloseBtn && chatbotForm && chatbotInput && chatbotBody) {
+        // Toggle Open/Close
+        chatbotBubble.addEventListener("click", function () {
+            if (chatbotBox.style.display === "none") {
+                chatbotBox.style.display = "flex";
+                scrollToBottom();
+                chatbotInput.focus();
+            } else {
+                chatbotBox.style.display = "none";
+            }
+        });
+
+        chatbotCloseBtn.addEventListener("click", function () {
+            chatbotBox.style.display = "none";
+        });
+
+        // Restore chat history from sessionStorage
+        restoreChatHistory();
+
+        // Send message event
+        chatbotForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const message = chatbotInput.value.trim();
+            if (!message) return;
+
+            // Clear input
+            chatbotInput.value = "";
+
+            // Append User Message
+            appendMessage(message, "user");
+            saveToHistory(message, "user");
+
+            // Show Typing Indicator
+            showTypingIndicator();
+
+            // Send Ajax Request
+            $.ajax({
+                url: "/api/chatbot/ask",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ message: message }),
+                success: function (response) {
+                    removeTypingIndicator();
+                    if (response && response.response) {
+                        appendMessage(response.response, "bot");
+                        saveToHistory(response.response, "bot");
+                    } else {
+                        const errMsg = "Rất tiếc, hệ thống đang bận. Bạn vui lòng thử lại sau.";
+                        appendMessage(errMsg, "bot");
+                        saveToHistory(errMsg, "bot");
+                    }
+                },
+                error: function () {
+                    removeTypingIndicator();
+                    const errMsg = "Không thể kết nối đến máy chủ trợ lý ảo.";
+                    appendMessage(errMsg, "bot");
+                    saveToHistory(errMsg, "bot");
+                }
+            });
+        });
+
+        function appendMessage(text, sender) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `chat-message ${sender}-msg`;
+            msgDiv.innerHTML = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
+            chatbotBody.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            if (document.getElementById("chatbotTyping")) return;
+            const typingDiv = document.createElement("div");
+            typingDiv.id = "chatbotTyping";
+            typingDiv.className = "chat-message bot-msg";
+            typingDiv.innerHTML = `
+                <div class="msg-bubble typing-indicator">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            `;
+            chatbotBody.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById("chatbotTyping");
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function scrollToBottom() {
+            chatbotBody.scrollTop = chatbotBody.scrollHeight;
+        }
+
+        function saveToHistory(text, sender) {
+            let history = JSON.parse(sessionStorage.getItem("chatHistory")) || [];
+            history.push({ text: text, sender: sender });
+            sessionStorage.setItem("chatHistory", JSON.stringify(history));
+        }
+
+        function restoreChatHistory() {
+            const history = JSON.parse(sessionStorage.getItem("chatHistory"));
+            if (history && history.length > 0) {
+                // Clear default message if history exists
+                chatbotBody.innerHTML = "";
+                history.forEach(item => {
+                    appendMessage(item.text, item.sender);
+                });
+            }
+        }
+
+        function escapeHtml(text) {
+            let escaped = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+                
+            escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            escaped = escaped.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            escaped = escaped.replace(/\n/g, '<br/>');
+            return escaped;
         }
     }
 });

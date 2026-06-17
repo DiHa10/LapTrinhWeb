@@ -11,7 +11,7 @@ using AspNetMvcApp.Models;
 namespace AspNetMvcApp.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,Employee")]
 public class ProductManagementController : Controller
 {
     private readonly AppDbContext _context;
@@ -63,6 +63,7 @@ public class ProductManagementController : Controller
     {
         // Remove navigation properties from validation
         ModelState.Remove("Category");
+        ModelState.Remove("ProductImages");
         if (imageFile != null && imageFile.Length > 0)
         {
             ModelState.Remove("ImagePath");
@@ -148,9 +149,22 @@ public class ProductManagementController : Controller
 
         // Remove navigation properties from validation
         ModelState.Remove("Category");
+        ModelState.Remove("ProductImages");
         if (imageFile != null && imageFile.Length > 0)
         {
             ModelState.Remove("ImagePath");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            Console.WriteLine("=== ModelState Invalid ===");
+            foreach (var state in ModelState)
+            {
+                foreach (var error in state.Value.Errors)
+                {
+                    Console.WriteLine($"- Key: {state.Key}, Error: {error.ErrorMessage}, Exception: {error.Exception?.Message}");
+                }
+            }
         }
 
         if (ModelState.IsValid)

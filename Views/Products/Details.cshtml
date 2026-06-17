@@ -302,48 +302,30 @@
     }
 
     .product-card {
-        background: var(--bg-dark-card);
-        border: 1px solid var(--border-light);
-        border-radius: 28px;
-        overflow: hidden;
-        transition: var(--transition-normal);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
         display: flex;
         flex-direction: column;
         height: 100%;
         position: relative;
-        text-decoration: none !important;
-        padding: 0.85rem;
+        min-width: 0;
     }
 
     .product-card:hover {
-        background: var(--bg-dark-card-hover);
-        transform: translateY(-8px);
-        border-color: rgba(0, 166, 81, 0.35);
-        box-shadow: 0 20px 35px -10px rgba(0, 166, 81, 0.15);
-    }
-
-    .product-card-glow {
-        position: absolute;
-        width: 180px;
-        height: 180px;
-        bottom: -90px;
-        left: -90px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(0, 166, 81, 0.08) 0%, transparent 70%);
-        pointer-events: none;
-    }
-
-    .product-card:hover .product-card-glow {
-        background: radial-gradient(circle, rgba(255, 107, 0, 0.12) 0%, transparent 70%);
+        transform: translateY(-4px);
     }
 
     .product-image-container {
         position: relative;
-        height: 240px;
-        background: rgba(0, 0, 0, 0.04);
-        border-radius: 20px;
+        width: 100%;
+        height: 280px;
+        background: #f5f6f8 !important;
+        border-radius: 12px !important;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -353,206 +335,222 @@
     }
 
     body.theme-dark .product-image-container {
-        background: rgba(255, 255, 255, 0.02);
+        background: #192030 !important;
     }
 
-    .product-image-small {
-        max-width: 90%;
-        max-height: 90%;
+    .product-image {
+        width: 100%;
+        height: 100%;
         object-fit: contain;
         transition: var(--transition-normal);
-        filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+        filter: drop-shadow(0 8px 16px rgba(0,0,0,0.08));
     }
 
-    .product-card:hover .product-image-small {
-        transform: scale(1.08);
-        filter: drop-shadow(0 15px 30px rgba(0, 166, 81, 0.3));
+    .product-card:hover .product-image {
+        transform: scale(1.04);
+        filter: drop-shadow(0 12px 24px rgba(0,0,0,0.12));
     }
 
-    .badge-container-top {
+    .badge-new {
         position: absolute;
-        top: 1rem;
-        left: 1rem;
-        right: 1rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        z-index: 5;
-    }
-
-    .product-badge-cat {
+        top: 12px;
+        left: 12px;
+        background: #007a48 !important; /* Forest green */
+        color: #ffffff !important;
         font-size: 0.72rem;
         font-weight: 700;
-        padding: 0.35rem 0.75rem;
-        border-radius: 8px;
+        padding: 4px 8px;
+        border-radius: 4px;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        transition: var(--transition-fast);
-        display: inline-block;
-    }
-    
-    /* Chế độ SÁNG (theme-light): Chữ màu sáng trong khung đen */
-    body.theme-light .product-badge-cat {
-        background: #111827 !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    }
-
-    /* Chế độ TỐI (theme-dark): Chữ màu sáng trong khung đen */
-    body.theme-dark .product-badge-cat {
-        background: rgba(13, 16, 28, 0.85) !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-
-    .product-badge-stock {
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 0.3rem 0.7rem;
-        border-radius: 8px;
-        backdrop-filter: var(--glass-blur);
-        display: inline-flex;
-        align-items: center;
-    }
-
-    .tech-dot {
-        display: inline-block;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        margin-right: 6px;
-        position: relative;
-    }
-
-    .tech-dot::after {
-        content: '';
-        position: absolute;
-        inset: -2px;
-        border-radius: 50%;
-        border: 1px solid currentColor;
-        animation: techPulse 2s infinite ease-in-out;
-        opacity: 0.8;
-    }
-
-    .dot-green {
-        background-color: var(--accent-emerald);
-        color: var(--accent-emerald);
-    }
-
-    .dot-orange {
-        background-color: var(--accent-orange);
-        color: var(--accent-orange);
-    }
-
-    .dot-red {
-        background-color: #ef4444;
-        color: #ef4444;
-    }
-
-    @@keyframes techPulse {
-        0% { transform: scale(1); opacity: 0.8; }
-        50% { transform: scale(2); opacity: 0; }
-        100% { transform: scale(1); opacity: 0; }
+        z-index: 5;
+        font-family: 'Outfit', sans-serif;
     }
 
     .product-details {
-        padding: 1.5rem;
+        padding: 0.85rem 0 0 0;
         display: flex;
         flex-direction: column;
         flex: 1;
-        justify-content: space-between;
     }
 
-    .product-title-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 0.5rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .product-name-rel {
-        font-size: 1.1rem;
-        font-weight: 600;
+    .product-name {
+        font-size: 0.95rem;
+        font-weight: 700;
         color: var(--text-primary);
         font-family: 'Outfit', sans-serif;
-        margin: 0;
-        line-height: 1.3;
-    }
-
-    .product-rating {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        background: rgba(255, 215, 0, 0.07);
-        border: 1px solid rgba(255, 215, 0, 0.15);
-        padding: 0.2rem 0.5rem;
-        border-radius: 6px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: #ffd700;
-    }
-
-    .product-desc {
-        color: var(--text-secondary);
-        font-size: 0.82rem;
-        line-height: 1.5;
-        margin-bottom: 1.25rem;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        height: 2.45rem;
-    }
-
-    .product-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-top: 1px solid rgba(255, 255, 255, 0.05);
-        padding-top: 1rem;
-    }
-
-    .product-price-box {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .price-label {
-        font-size: 0.7rem;
-        color: var(--text-muted);
+        margin: 0 0 0.35rem 0;
+        line-height: 1.4;
         text-transform: uppercase;
+        letter-spacing: 0.01em;
     }
 
     .product-price {
-        font-size: 1.25rem;
-        font-weight: 700;
-        background: var(--grad-primary);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--text-secondary);
         font-family: 'Outfit', sans-serif;
     }
 
-    .product-btn-cart {
-        background: rgba(255, 255, 255, 0.03);
+    /* Reviews styling */
+    .reviews-section {
+        background: var(--bg-dark-card);
         border: 1px solid var(--border-light);
-        color: var(--text-primary);
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: var(--transition-fast);
+        border-radius: 24px;
+        padding: 2.5rem;
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 3.5rem;
     }
 
-    .product-card:hover .product-btn-cart {
-        background: var(--grad-primary);
-        border-color: transparent;
-        color: #ffffff;
-        transform: scale(1.05);
+    .reviews-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding-bottom: 1.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .reviews-summary {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .reviews-avg-num {
+        font-size: 3rem;
+        font-weight: 800;
+        font-family: 'Outfit', sans-serif;
+        color: #ffd700;
+        line-height: 1;
+    }
+
+    .reviews-avg-stars {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .star-rating-display {
+        color: #ffd700;
+        font-size: 1.1rem;
+        display: flex;
+        gap: 0.15rem;
+    }
+
+    .star-rating-display .star-empty {
+        color: rgba(255, 255, 255, 0.15);
+    }
+
+    .review-count-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .review-item {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .review-item:hover {
+        transform: translateY(-2px);
+        border-color: rgba(0, 166, 81, 0.2);
+    }
+
+    .review-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.75rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .review-user-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .review-user-email {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+    .review-badge-verified {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.75rem;
+        color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
+        padding: 0.15rem 0.5rem;
+        border-radius: 50px;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        font-weight: 600;
+        width: fit-content;
+        margin-top: 0.25rem;
+    }
+
+    .review-date {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .review-comment {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        word-break: break-word;
+    }
+
+    /* Star selection in form */
+    .star-select-container {
+        display: flex;
+        gap: 0.4rem;
+        font-size: 1.8rem;
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.15);
+        width: fit-content;
+        margin-bottom: 1rem;
+    }
+
+    .star-select-container .star-option {
+        transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .star-select-container .star-option:hover {
+        transform: scale(1.15);
+    }
+
+    .star-select-container .star-option.selected,
+    .star-select-container .star-option.hovered {
+        color: #ffd700;
+    }
+
+    .review-form-box {
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-top: 2.5rem;
+    }
+
+    .review-form-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-family: 'Outfit', sans-serif;
+        margin-bottom: 1.25rem;
     }
 </style>
 
@@ -645,6 +643,128 @@
     </div>
 </div>
 
+<!-- Product Reviews & Ratings Block -->
+<div class="reviews-section">
+    <div class="reviews-header">
+        <h3 class="related-title" style="margin: 0;">Đánh Giá Từ Khách Hàng</h3>
+        <div class="reviews-summary">
+            @if (Model.Product.ProductReviews != null && Model.Product.ProductReviews.Any())
+            {
+                var avgRating = Model.Product.ProductReviews.Average(r => r.Rating);
+                <div class="reviews-avg-num">@avgRating.ToString("0.0")</div>
+                <div class="reviews-avg-stars">
+                    <div class="star-rating-display">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Math.Round(avgRating))
+                            {
+                                <i class="fa-solid fa-star"></i>
+                            }
+                            else
+                            {
+                                <i class="fa-solid fa-star star-empty"></i>
+                            }
+                        }
+                    </div>
+                    <span class="review-count-text">@Model.Product.ProductReviews.Count lượt đánh giá</span>
+                </div>
+            }
+            else
+            {
+                <span style="color: var(--text-muted); font-style: italic;">Chưa có đánh giá nào cho sản phẩm này.</span>
+            }
+        </div>
+    </div>
+
+    <!-- Reviews List -->
+    <div id="reviewsList">
+        @if (Model.Product.ProductReviews != null && Model.Product.ProductReviews.Any())
+        {
+            @foreach (var review in Model.Product.ProductReviews.OrderByDescending(r => r.CreatedAt))
+            {
+                <div class="review-item">
+                    <div class="review-item-header">
+                        <div class="review-user-info">
+                            <span class="review-user-email">@review.UserEmail</span>
+                            <span class="review-badge-verified">
+                                <i class="fa-solid fa-circle-check"></i> Đã mua hàng
+                            </span>
+                        </div>
+                        <div>
+                            <div class="star-rating-display" style="font-size: 0.9rem; margin-bottom: 0.25rem;">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= review.Rating)
+                                    {
+                                        <i class="fa-solid fa-star"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fa-solid fa-star star-empty"></i>
+                                    }
+                                }
+                            </div>
+                            <span class="review-date">@review.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    </div>
+                    <p class="review-comment">@review.Comment</p>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Review Form -->
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        if (ViewBag.AlreadyReviewed == true)
+        {
+            <div class="alert alert-info mt-4" style="background: rgba(0, 166, 81, 0.05); border: 1px solid rgba(0, 166, 81, 0.2); border-radius: 12px; color: var(--text-primary); padding: 1rem;">
+                <i class="fa-solid fa-circle-info" style="color: #00a651; margin-right: 0.5rem;"></i> Bạn đã gửi đánh giá cho sản phẩm này rồi. Cảm ơn phản hồi của bạn!
+            </div>
+        }
+        else if (ViewBag.HasPurchased == true)
+        {
+            <div class="review-form-box">
+                <h4 class="review-form-title"><i class="fa-solid fa-pen-to-square"></i> Viết Đánh Giá Của Bạn</h4>
+                <form id="reviewForm">
+                    <input type="hidden" id="reviewProductId" value="@Model.Product.Id" />
+                    
+                    <label style="color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.5rem; font-weight: 500;">Chọn số sao đánh giá:</label>
+                    <div class="star-select-container" id="starSelect">
+                        <i class="fa-solid fa-star star-option" data-value="1"></i>
+                        <i class="fa-solid fa-star star-option" data-value="2"></i>
+                        <i class="fa-solid fa-star star-option" data-value="3"></i>
+                        <i class="fa-solid fa-star star-option" data-value="4"></i>
+                        <i class="fa-solid fa-star star-option" data-value="5"></i>
+                    </div>
+                    <input type="hidden" id="reviewRating" value="5" />
+
+                    <div class="form-group mb-3">
+                        <label for="reviewComment" style="color: var(--text-secondary); font-size: 0.9rem; display: block; margin-bottom: 0.5rem; font-weight: 500;">Nội dung bình luận:</label>
+                        <textarea id="reviewComment" class="form-control" rows="4" placeholder="Nhập chia sẻ của bạn về sản phẩm này..." style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-light); color: white; border-radius: 12px; padding: 0.75rem; width: 100%;" required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-buy-now" style="box-shadow: 0 4px 15px rgba(0, 166, 81, 0.25); border: none;">
+                        <i class="fa-solid fa-paper-plane"></i> Gửi Đánh Giá
+                    </button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning mt-4" style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px; color: var(--text-primary); padding: 1.2rem;">
+                <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b; margin-right: 0.5rem;"></i> Chỉ những khách hàng <strong>đã mua sản phẩm này</strong> tại KHA Sport mới có thể đánh giá và bình luận. Hãy trải nghiệm sản phẩm trước khi chia sẻ cảm nhận bạn nhé!
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info mt-4" style="background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 12px; color: var(--text-primary); padding: 1.2rem;">
+            <i class="fa-solid fa-user" style="color: #3b82f6; margin-right: 0.5rem;"></i> Vui lòng <a href="@Url.Action("Login", "Account", new { returnUrl = Context.Request.Path })" style="color: #3b82f6; font-weight: 600; text-decoration: underline;">đăng nhập</a> để viết đánh giá cho sản phẩm này.
+        </div>
+    }
+</div>
+
 <!-- Related Products Block -->
 <div class="related-section">
     <div class="related-title-sec">
@@ -661,57 +781,78 @@
         <div class="product-grid-related">
             @foreach (var p in Model.RelatedProducts)
             {
-                <a href="@Url.Action("Details", "Products", new { id = p.Id })" class="product-card">
-                    <div class="product-card-glow"></div>
-                    
-                    <div class="badge-container-top">
-                        <span class="product-badge-cat">@(p.Category?.Name ?? "Sản phẩm")</span>
-                        
-                        @if (p.StockStatus == "InStock")
-                        {
-                            <span class="product-badge-stock stock-instock"><span class="tech-dot dot-green"></span>Còn hàng</span>
-                        }
-                        else if (p.StockStatus == "LowStock")
-                        {
-                            <span class="product-badge-stock stock-lowstock"><span class="tech-dot dot-orange"></span>Sắp hết</span>
-                        }
-                        else
-                        {
-                            <span class="product-badge-stock stock-outofstock"><span class="tech-dot dot-red"></span>Hết hàng</span>
-                        }
-                    </div>
+                <div class="product-card">
+                    <!-- Product Image Area -->
+                    <a href="@Url.Action("Details", "Products", new { id = p.Id })" style="text-decoration: none; display: block; position: relative;">
+                        <div class="product-image-container">
+                            @if (p.IsFeatured)
+                            {
+                                <span class="badge-new">NEW</span>
+                            }
+                            <img src="~/product/images/@p.ImagePath" alt="@p.Name" class="product-image" asp-append-version="true" />
+                        </div>
+                    </a>
 
-                    <div class="product-image-container">
-                        <img src="~/product/images/@p.ImagePath" alt="@p.Name" class="product-image-small" />
-                    </div>
-
+                    <!-- Product Text Info -->
                     <div class="product-details">
-                        <div>
-                            <div class="product-title-row">
-                                <h4 class="product-name-rel">@p.Name</h4>
-                                <div class="product-rating">
-                                    <i class="fa-solid fa-star"></i>
-                                    <span>@p.Rating.ToString("0.0")</span>
-                                </div>
-                            </div>
-                            <p class="product-desc">@p.Description</p>
-                        </div>
-
-                        <div class="product-footer">
-                            <div class="product-price-box">
-                                <span class="price-label">Giá sở hữu</span>
-                                <span class="product-price">@(p.Price.ToString("#,##0")) đ</span>
-                            </div>
-                            <button class="product-btn-cart btn-add-to-cart" data-product-id="@p.Id" title="Thêm vào giỏ hàng">
-                                <i class="fa-solid fa-cart-shopping"></i>
-                            </button>
+                        <h4 class="product-name">
+                            <a href="@Url.Action("Details", "Products", new { id = p.Id })" style="color: inherit; text-decoration: none;">
+                                @p.Name
+                            </a>
+                        </h4>
+                        <div class="product-price">
+                            @(p.Price.ToString("#,##0")) đ
                         </div>
                     </div>
-                </a>
+                </div>
             }
         </div>
     }
 </div>
+
+<!-- Recently Viewed Products Block -->
+@{
+    var recentlyViewed = ViewBag.RecentlyViewed as List<AspNetMvcApp.Models.Product>;
+}
+@if (recentlyViewed != null && recentlyViewed.Count > 0)
+{
+    <div class="related-section" style="margin-top: 3rem; border-top: 1px solid var(--border-light); padding-top: 2.5rem;">
+        <div class="related-title-sec">
+            <h3 class="related-title">Sản Phẩm Đã Xem Gần Đây</h3>
+            <span style="color: var(--text-muted); font-size: 0.9rem;">Danh sách các sản phẩm bạn đã xem gần đây</span>
+        </div>
+
+        <div class="product-grid-related">
+            @foreach (var p in recentlyViewed)
+            {
+                <div class="product-card">
+                    <!-- Product Image Area -->
+                    <a href="@Url.Action("Details", "Products", new { id = p.Id })" style="text-decoration: none; display: block; position: relative;">
+                        <div class="product-image-container">
+                            @if (p.IsFeatured)
+                            {
+                                <span class="badge-new">NEW</span>
+                            }
+                            <img src="~/product/images/@p.ImagePath" alt="@p.Name" class="product-image" asp-append-version="true" />
+                        </div>
+                    </a>
+
+                    <!-- Product Text Info -->
+                    <div class="product-details">
+                        <h4 class="product-name">
+                            <a href="@Url.Action("Details", "Products", new { id = p.Id })" style="color: inherit; text-decoration: none;">
+                                @p.Name
+                            </a>
+                        </h4>
+                        <div class="product-price">
+                            @(p.Price.ToString("#,##0")) đ
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
 
 @section Scripts {
     <script>
@@ -740,6 +881,95 @@
                     mainImage.classList.remove('fade-out');
                 }
             }, 200);
+        }
+
+        // Interactive Star Rating Selection
+        const starSelect = document.getElementById('starSelect');
+        if (starSelect) {
+            const stars = starSelect.querySelectorAll('.star-option');
+            const ratingInput = document.getElementById('reviewRating');
+
+            // Default to 5 stars
+            updateStars(5);
+
+            stars.forEach(star => {
+                star.addEventListener('mouseenter', function() {
+                    const val = parseInt(this.getAttribute('data-value'));
+                    hoverStars(val);
+                });
+
+                star.addEventListener('mouseleave', function() {
+                    const currentVal = parseInt(ratingInput.value);
+                    updateStars(currentVal);
+                });
+
+                star.addEventListener('click', function() {
+                    const val = parseInt(this.getAttribute('data-value'));
+                    ratingInput.value = val;
+                    updateStars(val);
+                });
+            });
+
+            function hoverStars(val) {
+                stars.forEach(s => {
+                    const sVal = parseInt(s.getAttribute('data-value'));
+                    if (sVal <= val) {
+                        s.classList.add('hovered');
+                    } else {
+                        s.classList.remove('hovered');
+                    }
+                });
+            }
+
+            function updateStars(val) {
+                stars.forEach(s => {
+                    const sVal = parseInt(s.getAttribute('data-value'));
+                    s.classList.remove('hovered');
+                    if (sVal <= val) {
+                        s.classList.add('selected');
+                    } else {
+                        s.classList.remove('selected');
+                    }
+                });
+            }
+        }
+
+        // Submit Review Form
+        const reviewForm = document.getElementById('reviewForm');
+        if (reviewForm) {
+            reviewForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const productId = parseInt(document.getElementById('reviewProductId').value);
+                const rating = parseInt(document.getElementById('reviewRating').value);
+                const comment = document.getElementById('reviewComment').value.trim();
+
+                if (!comment) {
+                    alert('Vui lòng nhập bình luận.');
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/api/reviews/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ productId, rating, comment })
+                    });
+
+                    const result = await response.json();
+                    if (response.ok && result.success) {
+                        alert(result.message);
+                        window.location.reload();
+                    } else {
+                        alert(result.message || 'Gửi đánh giá thất bại.');
+                    }
+                } catch (error) {
+                    console.error('Error submitting review:', error);
+                    alert('Đã xảy ra lỗi khi gửi đánh giá.');
+                }
+            });
         }
     </script>
 }

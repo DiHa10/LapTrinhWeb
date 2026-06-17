@@ -1,0 +1,448 @@
+@model List<AspNetMvcApp.Models.ProductReview>
+@{
+    ViewData["Title"] = "Quản Lý Đánh Giá";
+}
+
+<style>
+    .pm-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .pm-header h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .pm-header p {
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        margin: 0.2rem 0 0;
+    }
+
+    /* Stats Cards */
+    .review-stats {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: var(--bg-dark-card);
+        border: 1px solid var(--border-light);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        backdrop-filter: var(--glass-blur);
+        transition: var(--transition-fast);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .stat-icon.reviews {
+        background: rgba(99, 102, 241, 0.12);
+        color: #6366f1;
+    }
+
+    .stat-icon.average {
+        background: rgba(245, 158, 11, 0.12);
+        color: #f59e0b;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 0.15rem;
+    }
+
+    /* Filter */
+    .review-filter-bar {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .review-filter-bar .form-control,
+    .review-filter-bar .form-select {
+        background: var(--bg-dark-card);
+        border: 1px solid var(--border-light);
+        color: var(--text-primary);
+        border-radius: 10px;
+        padding: 0.55rem 1rem;
+        font-size: 0.88rem;
+        transition: var(--transition-fast);
+    }
+
+    .review-filter-bar .form-control:focus,
+    .review-filter-bar .form-select:focus {
+        border-color: #00a651;
+        box-shadow: 0 0 0 3px rgba(0, 166, 81, 0.12);
+    }
+
+    .filter-btn {
+        background: var(--grad-primary);
+        border: none;
+        color: #fff;
+        padding: 0.55rem 1.25rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .filter-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 166, 81, 0.3);
+    }
+
+    .filter-reset {
+        background: rgba(107, 114, 128, 0.1);
+        border: 1px solid rgba(107, 114, 128, 0.2);
+        color: var(--text-secondary);
+        padding: 0.55rem 1rem;
+        font-size: 0.88rem;
+        font-weight: 500;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .filter-reset:hover {
+        background: rgba(107, 114, 128, 0.2);
+        color: var(--text-primary);
+    }
+
+    /* Table */
+    .pm-table-card {
+        background: var(--bg-dark-card);
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        overflow: hidden;
+        backdrop-filter: var(--glass-blur);
+    }
+
+    .pm-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .pm-table th {
+        padding: 1rem 1.25rem;
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--border-light);
+        text-align: left;
+    }
+
+    body.theme-light .pm-table th {
+        background: #f0f7f0;
+        color: #4a554a;
+    }
+
+    .pm-table td {
+        padding: 0.9rem 1.25rem;
+        border-bottom: 1px solid var(--border-light);
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        vertical-align: middle;
+    }
+
+    .pm-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .pm-table tr:hover td {
+        background: rgba(0, 166, 81, 0.03);
+    }
+
+    .pm-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .pm-btn-view {
+        background: rgba(99, 102, 241, 0.08);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        color: #6366f1;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+
+    .pm-btn-view:hover {
+        background: rgba(99, 102, 241, 0.16);
+        color: #6366f1;
+    }
+
+    .pm-btn-delete {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        font-size: 0.85rem;
+        text-decoration: none;
+    }
+
+    .pm-btn-delete:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .pm-empty {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-secondary);
+    }
+
+    .pm-empty i {
+        font-size: 3rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+
+    /* Stars */
+    .stars-display {
+        display: inline-flex;
+        gap: 2px;
+    }
+
+    .stars-display .fa-star {
+        font-size: 0.85rem;
+    }
+
+    .stars-display .fa-star.filled {
+        color: #f59e0b;
+    }
+
+    .stars-display .fa-star.empty {
+        color: var(--border-light);
+    }
+
+    /* Comment preview */
+    .review-comment-preview {
+        max-width: 280px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+    }
+
+    /* User badge */
+    .user-email-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(99, 102, 241, 0.06);
+        padding: 0.25rem 0.6rem;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        border: 1px solid rgba(99, 102, 241, 0.12);
+    }
+
+    .user-email-badge i {
+        color: #6366f1;
+        font-size: 0.75rem;
+    }
+
+    /* Product link */
+    .product-link {
+        font-weight: 600;
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: var(--transition-fast);
+    }
+
+    .product-link:hover {
+        color: #00a651;
+    }
+</style>
+
+<!-- Header -->
+<div class="pm-header">
+    <div>
+        <h1><i class="fa-solid fa-comments" style="color: #6366f1; margin-right: 0.5rem;"></i> Quản Lý Đánh Giá</h1>
+        <p>Tổng cộng @ViewBag.TotalReviews đánh giá trong hệ thống</p>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="review-stats">
+    <div class="stat-card">
+        <div class="stat-icon reviews">
+            <i class="fa-solid fa-message"></i>
+        </div>
+        <div>
+            <div class="stat-value">@ViewBag.TotalReviews</div>
+            <div class="stat-label">Tổng đánh giá</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon average">
+            <i class="fa-solid fa-star"></i>
+        </div>
+        <div>
+            <div class="stat-value">@(((double)ViewBag.AverageRating).ToString("0.0"))</div>
+            <div class="stat-label">Điểm trung bình</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<form method="get" asp-action="Index" class="review-filter-bar">
+    <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" class="form-control" placeholder="Tìm theo email, bình luận, sản phẩm..." style="max-width: 320px;" />
+    <select name="filterRating" class="form-select" style="max-width: 180px;">
+        <option value="">-- Tất cả sao --</option>
+        @for (int i = 5; i >= 1; i--)
+        {
+            <option value="@i" selected="@(ViewBag.FilterRating != null && (int)ViewBag.FilterRating == i)">@i sao</option>
+        }
+    </select>
+    <button type="submit" class="filter-btn">
+        <i class="fa-solid fa-filter"></i> Lọc
+    </button>
+    @if (!string.IsNullOrEmpty((string?)ViewBag.SearchTerm) || ViewBag.FilterRating != null)
+    {
+        <a asp-action="Index" class="filter-reset">
+            <i class="fa-solid fa-xmark"></i> Xóa bộ lọc
+        </a>
+    }
+</form>
+
+<!-- Reviews Table -->
+<div class="pm-table-card">
+    @if (Model.Count == 0)
+    {
+        <div class="pm-empty">
+            <i class="fa-solid fa-comments d-block"></i>
+            <h3>Chưa có đánh giá nào</h3>
+            <p>Các đánh giá của khách hàng sẽ xuất hiện ở đây khi có người bình luận sản phẩm.</p>
+        </div>
+    }
+    else
+    {
+        <table class="pm-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">ID</th>
+                    <th>Sản Phẩm</th>
+                    <th>Người Đánh Giá</th>
+                    <th style="width: 130px;">Đánh Giá</th>
+                    <th>Bình Luận</th>
+                    <th style="width: 130px;">Ngày Tạo</th>
+                    <th style="width: 120px; text-align: center;">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var review in Model)
+                {
+                    <tr>
+                        <td style="color: var(--text-muted); font-weight: 600;">#@review.Id</td>
+                        <td>
+                            @if (review.Product != null)
+                            {
+                                <a href="@Url.Action("Details", "Products", new { area = "", id = review.ProductId })" class="product-link">
+                                    @review.Product.Name
+                                </a>
+                            }
+                            else
+                            {
+                                <span style="color: var(--text-muted); font-style: italic;">Sản phẩm đã xóa</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="user-email-badge">
+                                <i class="fa-solid fa-user"></i>
+                                @review.UserEmail
+                            </span>
+                        </td>
+                        <td>
+                            <div class="stars-display">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="fa-solid fa-star @(i <= review.Rating ? "filled" : "empty")"></i>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="review-comment-preview" title="@review.Comment">
+                                @review.Comment
+                            </div>
+                        </td>
+                        <td style="color: var(--text-secondary); font-size: 0.85rem;">
+                            @review.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                        <td>
+                            <div class="pm-actions justify-content-center">
+                                <a asp-action="Details" asp-route-id="@review.Id" class="pm-btn-view" title="Xem chi tiết">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@review.Id" class="pm-btn-delete" title="Xóa">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

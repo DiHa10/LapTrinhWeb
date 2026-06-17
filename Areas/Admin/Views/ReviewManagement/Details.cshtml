@@ -1,0 +1,259 @@
+@model AspNetMvcApp.Models.ProductReview
+@{
+    ViewData["Title"] = "Chi Tiết Đánh Giá";
+}
+
+<style>
+    .detail-card {
+        background: var(--bg-dark-card);
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        padding: 2rem;
+        max-width: 700px;
+        backdrop-filter: var(--glass-blur);
+    }
+
+    .detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .detail-header h1 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .detail-id {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+
+    .detail-row {
+        display: flex;
+        align-items: flex-start;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        width: 150px;
+        flex-shrink: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .detail-value {
+        flex: 1;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .detail-comment {
+        background: rgba(99, 102, 241, 0.04);
+        border: 1px solid rgba(99, 102, 241, 0.1);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: var(--text-primary);
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .stars-detail {
+        display: inline-flex;
+        gap: 3px;
+    }
+
+    .stars-detail .fa-star {
+        font-size: 1.1rem;
+    }
+
+    .stars-detail .fa-star.filled {
+        color: #f59e0b;
+    }
+
+    .stars-detail .fa-star.empty {
+        color: var(--border-light);
+    }
+
+    .detail-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .btn-back {
+        background: rgba(107, 114, 128, 0.1);
+        border: 1px solid rgba(107, 114, 128, 0.2);
+        color: var(--text-secondary);
+        padding: 0.6rem 1.25rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: var(--transition-fast);
+    }
+
+    .btn-back:hover {
+        background: rgba(107, 114, 128, 0.2);
+        color: var(--text-primary);
+    }
+
+    .btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.25);
+        color: #ef4444;
+        padding: 0.6rem 1.25rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: var(--transition-fast);
+    }
+
+    .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .product-name-link {
+        color: #00a651;
+        text-decoration: none;
+        font-weight: 700;
+        transition: var(--transition-fast);
+    }
+
+    .product-name-link:hover {
+        text-decoration: underline;
+    }
+
+    .user-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(99, 102, 241, 0.06);
+        padding: 0.3rem 0.7rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        border: 1px solid rgba(99, 102, 241, 0.12);
+    }
+
+    .user-badge i {
+        color: #6366f1;
+    }
+</style>
+
+<div class="detail-card">
+    <div class="detail-header">
+        <div>
+            <h1>
+                <i class="fa-solid fa-magnifying-glass" style="color: #6366f1;"></i>
+                Chi Tiết Đánh Giá
+            </h1>
+            <div class="detail-id">Mã đánh giá: #@Model.Id</div>
+        </div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">
+            <i class="fa-solid fa-box-open"></i> Sản phẩm
+        </div>
+        <div class="detail-value">
+            @if (Model.Product != null)
+            {
+                <a href="@Url.Action("Details", "Products", new { area = "", id = Model.ProductId })" class="product-name-link">
+                    @Model.Product.Name
+                </a>
+            }
+            else
+            {
+                <span style="color: var(--text-muted); font-style: italic;">Sản phẩm đã bị xóa</span>
+            }
+        </div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">
+            <i class="fa-solid fa-user"></i> Người đánh giá
+        </div>
+        <div class="detail-value">
+            <span class="user-badge">
+                <i class="fa-solid fa-envelope"></i>
+                @Model.UserEmail
+            </span>
+        </div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">
+            <i class="fa-solid fa-star"></i> Số sao
+        </div>
+        <div class="detail-value">
+            <div class="stars-detail">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    <i class="fa-solid fa-star @(i <= Model.Rating ? "filled" : "empty")"></i>
+                }
+            </div>
+            <span style="margin-left: 0.5rem; font-weight: 700; color: #f59e0b;">@Model.Rating/5</span>
+        </div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">
+            <i class="fa-solid fa-calendar"></i> Ngày tạo
+        </div>
+        <div class="detail-value">
+            @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")
+        </div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">
+            <i class="fa-solid fa-comment-dots"></i> Bình luận
+        </div>
+        <div class="detail-value">
+            <div class="detail-comment">@Model.Comment</div>
+        </div>
+    </div>
+
+    <div class="detail-actions">
+        <a asp-action="Index" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại
+        </a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn-danger">
+            <i class="fa-solid fa-trash-can"></i> Xóa đánh giá
+        </a>
+    </div>
+</div>

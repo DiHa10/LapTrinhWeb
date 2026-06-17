@@ -1,0 +1,287 @@
+@model AspNetMvcApp.Models.Order
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hóa Đơn #@Model.Id - KHA Sport</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            padding: 2rem 0;
+        }
+
+        .invoice-box {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #00a651;
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .brand-logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #00a651;
+        }
+
+        .invoice-title {
+            text-align: right;
+        }
+
+        .invoice-title h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: #333;
+        }
+
+        .invoice-title p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .info-section {
+            margin-bottom: 2rem;
+        }
+
+        .info-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #444;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .info-content p {
+            margin-bottom: 0.4rem;
+            font-size: 0.92rem;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+            display: inline-block;
+            width: 120px;
+        }
+
+        .info-value {
+            color: #111;
+            font-weight: 600;
+        }
+
+        .table-invoice th {
+            background-color: #f1f3f5;
+            color: #495057;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-top: none;
+        }
+
+        .table-invoice td {
+            font-size: 0.92rem;
+            vertical-align: middle;
+        }
+
+        .summary-box {
+            margin-left: auto;
+            max-width: 350px;
+            margin-top: 1.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            font-size: 0.92rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            font-weight: 700;
+            color: #111;
+        }
+
+        .summary-total {
+            border-top: 2px solid #00a651;
+            padding-top: 0.75rem;
+            font-size: 1.15rem;
+        }
+
+        .summary-total .summary-value {
+            color: #00a651;
+        }
+
+        .invoice-footer {
+            border-top: 1px solid #dee2e6;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            text-align: center;
+            color: #777;
+            font-size: 0.85rem;
+        }
+
+        .no-print-area {
+            max-width: 800px;
+            margin: 0 auto 1.5rem auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Print styling overrides */
+        @@media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+
+            .invoice-box {
+                border: none;
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+
+            .no-print-area {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Action Toolbar (Hidden when printing) -->
+    <div class="no-print-area d-flex justify-content-between">
+        <a href="javascript:window.history.back()" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại
+        </a>
+        <div>
+            <button onclick="window.print()" class="btn btn-success">
+                <i class="fa-solid fa-print"></i> In Hóa Đơn / Lưu PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Invoice Area -->
+    <div class="invoice-box">
+        <div class="invoice-header">
+            <div class="brand-logo">
+                <i class="fa-solid fa-medal"></i> KHA Sport
+            </div>
+            <div class="invoice-title">
+                <h2>HÓA ĐƠN BÁN HÀNG</h2>
+                <p>Số hóa đơn: #@Model.Id</p>
+                <p>Ngày lập: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6 info-section">
+                <div class="info-title">Thông tin cửa hàng</div>
+                <div class="info-content">
+                    <p><span class="info-label">Cửa hàng:</span> <span class="info-value">Cửa Hàng Cầu Lông KHA Sport</span></p>
+                    <p><span class="info-label">Điện thoại:</span> <span class="info-value">0987 654 321</span></p>
+                    <p><span class="info-label">Địa chỉ:</span> <span class="info-value">123 Đường Cầu Lông, Quận 1, TP. HCM</span></p>
+                </div>
+            </div>
+            <div class="col-sm-6 info-section">
+                <div class="info-title">Thông tin khách hàng</div>
+                <div class="info-content">
+                    <p><span class="info-label">Họ tên:</span> <span class="info-value">@Model.CustomerName</span></p>
+                    <p><span class="info-label">Điện thoại:</span> <span class="info-value">@Model.Phone</span></p>
+                    <p><span class="info-label">Địa chỉ giao:</span> <span class="info-value">@Model.Address</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Items Table -->
+        <table class="table table-bordered table-invoice mt-3">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">STT</th>
+                    <th>Tên Sản Phẩm</th>
+                    <th class="text-end" style="width: 120px;">Đơn Giá</th>
+                    <th class="text-center" style="width: 80px;">SL</th>
+                    <th class="text-end" style="width: 150px;">Thành Tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int index = 1;
+                    decimal originalTotal = 0;
+                }
+                @foreach (var detail in Model.OrderDetails)
+                {
+                    decimal subtotal = detail.Quantity * detail.Price;
+                    originalTotal += subtotal;
+                    <tr>
+                        <td class="text-center">@index</td>
+                        <td style="font-weight: 600;">@detail.Product?.Name</td>
+                        <td class="text-end">@detail.Price.ToString("#,##0") đ</td>
+                        <td class="text-center">@detail.Quantity</td>
+                        <td class="text-end" style="font-weight: 600;">@subtotal.ToString("#,##0") đ</td>
+                    </tr>
+                    index++;
+                }
+            </tbody>
+        </table>
+
+        <!-- Summary -->
+        <div class="summary-box">
+            <div class="summary-row">
+                <span class="summary-label">Tạm tính:</span>
+                <span class="summary-value">@originalTotal.ToString("#,##0") đ</span>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.VoucherCode))
+            {
+                <div class="summary-row">
+                    <span class="summary-label">Mã giảm giá (@Model.VoucherCode):</span>
+                    <span class="summary-value text-danger">-@Model.DiscountAmount.ToString("#,##0") đ</span>
+                </div>
+            }
+            <div class="summary-row summary-total">
+                <span class="summary-label" style="font-weight: 700;">Tổng thanh toán:</span>
+                <span class="summary-value" style="font-weight: 800;">@Model.TotalAmount.ToString("#,##0") đ</span>
+            </div>
+        </div>
+
+        <div class="invoice-box-footer" style="border-top: 1px solid #dee2e6; margin-top: 3rem; padding-top: 1.5rem; text-align: center; color: #777; font-size: 0.85rem;">
+            <p>Cảm ơn quý khách đã mua sắm tại KHA Sport!</p>
+            <p style="font-size: 0.75rem; color: #999;">Mọi thông tin tra cứu vui lòng truy cập website hoặc liên hệ hotline chăm sóc khách hàng.</p>
+        </div>
+    </div>
+
+</body>
+</html>

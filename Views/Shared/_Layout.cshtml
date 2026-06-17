@@ -19,6 +19,16 @@
     <link rel="stylesheet" href="~/AspNetMvcApp.styles.css" asp-append-version="true" />
 </head>
 <body class="theme-light">
+    <!-- Anti-flicker inline theme script -->
+    <script>
+        (function () {
+            var savedTheme = localStorage.getItem("theme");
+            if (savedTheme) {
+                document.body.classList.remove("theme-light", "theme-dark");
+                document.body.classList.add(savedTheme);
+            }
+        })();
+    </script>
     <!-- Premium Glassmorphic Header -->
     <header class="main-header">
         <div class="header-container">
@@ -69,7 +79,7 @@
                       <line x1="11.5" y1="12.5" x2="6.5" y2="17.5" stroke-width="1.8" />
                       <line x1="6.5" y1="17.5" x2="4.5" y2="19.5" stroke-width="2.8" stroke-linecap="square" />
                     </svg>
-                    Sản Phẩm
+                    Sản phẩm
                 </a>
 
                 @{
@@ -87,7 +97,7 @@
                     <i class="fa-regular fa-moon theme-icon-dark"></i>
                     <i class="fa-regular fa-sun theme-icon-light" style="display: none;"></i>
                 </button>
- 
+
                 @if (User.Identity != null && User.Identity.IsAuthenticated)
                 {
                     @if (User.IsInRole("Admin"))
@@ -148,11 +158,74 @@
         </div>
     </footer>
 
+    <!-- Chatbot Widget Bubble & Box -->
+    <div class="chatbot-widget" id="chatbotWidget">
+        <button class="chatbot-bubble" id="chatbotBubble" title="Hỏi đáp sản phẩm">
+            <span class="bubble-glow"></span>
+            <i class="fa-solid fa-comments"></i>
+        </button>
+        
+        <div class="chatbot-box" id="chatbotBox" style="display: none;">
+            <div class="chatbot-header">
+                <div class="bot-info">
+                    <div class="bot-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                        <span class="avatar-status-dot"></span>
+                    </div>
+                    <div>
+                        <h4 class="bot-name">Trợ lý ảo KHA Sport</h4>
+                        <span class="bot-status">Sẵn sàng hỗ trợ</span>
+                    </div>
+                </div>
+                <button class="chatbot-close-btn" id="chatbotCloseBtn" title="Đóng chat">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="chatbot-body" id="chatbotBody">
+                <div class="chat-message bot-msg">
+                    <div class="msg-bubble">
+                        Xin chào! Tôi là Trợ lý ảo của KHA Sport. Tôi có thể giúp gì cho bạn về sản phẩm cầu lông hôm nay? 🏸
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chatbot-footer">
+                <form id="chatbotForm" style="margin: 0; display: flex; gap: 0.5rem; width: 100%;">
+                    <input type="text" id="chatbotInput" placeholder="Nhập câu hỏi về sản phẩm..." autocomplete="off" required />
+                    <button type="submit" id="chatbotSendBtn" title="Gửi">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="toast-container-custom" id="toastContainer"></div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <text>window.showToast("@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["SuccessMessage"].ToString()))", "success");</text>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <text>window.showToast("@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"].ToString()))", "error");</text>
+            }
+            @if (TempData["InfoMessage"] != null)
+            {
+                <text>window.showToast("@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["InfoMessage"].ToString()))", "info");</text>
+            }
+            @if (TempData["WarningMessage"] != null)
+            {
+                <text>window.showToast("@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(TempData["WarningMessage"].ToString()))", "warning");</text>
+            }
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -5,7 +5,25 @@ using AspNetMvcApp.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.ModelBinderProviders.Insert(0, new AspNetMvcApp.Helpers.FlexibleModelBinderProvider());
+});
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
+    {
+        Title = "⚡ KHA Sport API Portal",
+        Version = "v1",
+        Description = "Cổng kết nối API hệ thống của cửa hàng KHA Sport. Hỗ trợ các thao tác giỏ hàng, thông tin sản phẩm và phân quyền người dùng.",
+    });
+    options.DocInclusionPredicate((docName, apiDesc) =>
+    {
+        return apiDesc.ActionDescriptor.EndpointMetadata.Any(em => em is Microsoft.AspNetCore.Mvc.ApiControllerAttribute);
+    });
+});
 
 // Enable Distributed Memory Cache and Session Services
 builder.Services.AddDistributedMemoryCache();
@@ -36,6 +54,18 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
 
+builder.Services.AddAuthentication()
+    .AddGoogle(options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? "YOUR_GOOGLE_CLIENT_ID";
+        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? "YOUR_GOOGLE_CLIENT_SECRET";
+    })
+    .AddFacebook(options =>
+    {
+        options.AppId = builder.Configuration["Authentication:Facebook:AppId"] ?? "YOUR_FACEBOOK_APP_ID";
+        options.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"] ?? "YOUR_FACEBOOK_APP_SECRET";
+    });
+
 // Configure application cookie
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -55,13 +85,14 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<AppDbContext>();
+        // context.Database.EnsureDeleted(); // Commented out after initial reset to preserve test data
         context.Database.EnsureCreated();
 
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
 
         // Create Roles
-        string[] roles = { "Admin", "User" };
+        string[] roles = { "Admin", "Employee", "User" };
         foreach (var role in roles)
         {
             if (!await roleManager.RoleExistsAsync(role))
@@ -122,7 +153,18 @@ app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Enable Swagger middleware
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "KHA Sport API v1");
+    options.RoutePrefix = "swagger"; // Swagger UI at /swagger
+    options.InjectStylesheet("/css/swagger-custom.css");
+    options.InjectJavascript("/js/swagger-custom.js");
+});
+
 app.MapStaticAssets();
+app.MapControllers();
 
 // Area routing (must be before default route)
 app.MapControllerRoute(

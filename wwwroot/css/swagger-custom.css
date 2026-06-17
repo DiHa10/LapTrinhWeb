@@ -1,0 +1,307 @@
+/* Import beautiful Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary-color: #00a651;
+    --primary-gradient: linear-gradient(135deg, #00a651 0%, #007d3c 100%);
+    
+    --get-color: #0ea5e9;
+    --get-bg: rgba(14, 165, 233, 0.1);
+    --get-border: rgba(14, 165, 233, 0.25);
+    
+    --post-color: #10b981;
+    --post-bg: rgba(16, 185, 129, 0.1);
+    --post-border: rgba(16, 185, 129, 0.25);
+    
+    --delete-color: #ef4444;
+    --delete-bg: rgba(239, 68, 68, 0.1);
+    --delete-border: rgba(239, 68, 68, 0.25);
+}
+
+/* Light Theme Variables */
+body.theme-light {
+    --bg-dark-base: #f8fafc;
+    --bg-dark-card: #ffffff;
+    --bg-dark-surface: #f1f5f9;
+    --border-color: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+}
+
+/* Dark Theme Variables & Default Fallback */
+body.theme-dark, body:not(.theme-light) {
+    --bg-dark-base: #0b0f19;
+    --bg-dark-card: #151c2c;
+    --bg-dark-surface: #1e293b;
+    --border-color: #2e3b52;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+}
+
+/* Base resets & typography */
+body, .swagger-ui {
+    font-family: 'Inter', sans-serif !important;
+    background-color: var(--bg-dark-base) !important;
+    color: var(--text-primary) !important;
+    transition: background-color 0.25s ease, color 0.25s ease !important;
+}
+
+/* Topbar Styling */
+.swagger-ui .topbar {
+    background-color: var(--bg-dark-card) !important;
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 0;
+    transition: background-color 0.25s ease !important;
+}
+
+.swagger-ui .topbar a {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    color: #ffffff !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.swagger-ui .topbar img {
+    filter: brightness(0) invert(1);
+    content: url("data:image/svg+xml;utf8,<svg viewBox='0 0 24 24' width='36' height='36' xmlns='http://www.w3.org/2000/svg'><ellipse cx='12' cy='8' rx='4' ry='5' stroke='white' stroke-width='2' fill='none'/><line x1='12' y1='13' x2='12' y2='20' stroke='white' stroke-width='2'/></svg>");
+}
+
+/* Light Theme Overrides */
+body.theme-light .swagger-ui .topbar {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+body.theme-light .swagger-ui .topbar a {
+    color: #0f172a !important;
+}
+
+body.theme-light .swagger-ui .topbar img {
+    filter: none !important;
+    content: url("data:image/svg+xml;utf8,<svg viewBox='0 0 24 24' width='36' height='36' xmlns='http://www.w3.org/2000/svg'><ellipse cx='12' cy='8' rx='4' ry='5' stroke='%2300a651' stroke-width='2' fill='none'/><line x1='12' y1='13' x2='12' y2='20' stroke='%2300a651' stroke-width='2'/></svg>") !important;
+}
+
+body.theme-light .swagger-ui .microlight, body.theme-light .swagger-ui pre {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0284c7 !important;
+}
+
+body.theme-light .swagger-ui .model-box {
+    background-color: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+body.theme-light select option {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+/* Info header */
+.swagger-ui .info {
+    margin: 40px 0 20px 0 !important;
+}
+
+.swagger-ui .info .title {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-weight: 800 !important;
+    color: var(--text-primary) !important;
+    font-size: 2.2rem !important;
+}
+
+.swagger-ui .info p, .swagger-ui .info li, .swagger-ui .info td {
+    color: var(--text-secondary) !important;
+    font-size: 0.95rem !important;
+    line-height: 1.6 !important;
+}
+
+/* Authorize Button */
+.swagger-ui .btn.authorize {
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+    background: transparent !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease;
+}
+
+.swagger-ui .btn.authorize:hover {
+    background: var(--primary-color) !important;
+    color: #ffffff !important;
+}
+
+.swagger-ui .btn.authorize svg {
+    fill: currentColor !important;
+}
+
+/* API Operation Cards */
+.swagger-ui .opblock {
+    border-radius: 12px !important;
+    margin: 0 0 16px 0 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+    background-color: var(--bg-dark-card) !important;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.swagger-ui .opblock:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* GET block */
+.swagger-ui .opblock.opblock-get {
+    border: 1px solid var(--get-border) !important;
+    background: var(--bg-dark-card) !important;
+}
+.swagger-ui .opblock.opblock-get .opblock-summary {
+    border-bottom: 1px solid var(--get-border) !important;
+}
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+    background-color: var(--get-color) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
+
+/* POST block */
+.swagger-ui .opblock.opblock-post {
+    border: 1px solid var(--post-border) !important;
+    background: var(--bg-dark-card) !important;
+}
+.swagger-ui .opblock.opblock-post .opblock-summary {
+    border-bottom: 1px solid var(--post-border) !important;
+}
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+    background-color: var(--post-color) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
+
+/* DELETE block */
+.swagger-ui .opblock.opblock-delete {
+    border: 1px solid var(--delete-border) !important;
+    background: var(--bg-dark-card) !important;
+}
+.swagger-ui .opblock.opblock-delete .opblock-summary {
+    border-bottom: 1px solid var(--delete-border) !important;
+}
+.swagger-ui .opblock.opblock-delete .opblock-summary-method {
+    background-color: var(--delete-color) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
+
+/* Text modifications for description/summary */
+.swagger-ui .opblock .opblock-summary-path {
+    color: var(--text-primary) !important;
+    font-family: monospace !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+}
+
+.swagger-ui .opblock .opblock-summary-description {
+    color: var(--text-secondary) !important;
+    font-size: 0.88rem !important;
+}
+
+/* Tables, Inputs, and Parameters */
+.swagger-ui table thead tr th, .swagger-ui table thead tr td {
+    color: var(--text-primary) !important;
+    border-bottom: 2px solid var(--border-color) !important;
+    font-weight: 600 !important;
+}
+
+.swagger-ui table tbody tr td {
+    color: var(--text-secondary) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+.swagger-ui input[type=text], .swagger-ui select, .swagger-ui textarea {
+    background-color: var(--bg-dark-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    outline: none !important;
+}
+
+.swagger-ui input[type=text]:focus, .swagger-ui select:focus, .swagger-ui textarea:focus {
+    border-color: var(--primary-color) !important;
+}
+
+/* Execute & Try it out Buttons */
+.swagger-ui .btn.execute {
+    background-color: var(--primary-color) !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    padding: 8px 30px !important;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 166, 81, 0.25) !important;
+}
+
+.swagger-ui .btn.execute:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 15px rgba(0, 166, 81, 0.35) !important;
+}
+
+.swagger-ui .btn.try-out__btn {
+    background-color: var(--bg-dark-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease;
+}
+
+.swagger-ui .btn.try-out__btn:hover {
+    border-color: var(--text-primary) !important;
+}
+
+/* Code blocks & JSON rendering */
+.swagger-ui .microlight, .swagger-ui pre {
+    background-color: var(--bg-dark-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 8px !important;
+    color: #38bdf8 !important; /* cyan color for JSON keys */
+}
+
+.swagger-ui .model-box {
+    background-color: var(--bg-dark-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 8px !important;
+    padding: 10px !important;
+}
+
+/* Scheme & Models labels */
+.swagger-ui .schemes {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.swagger-ui section.models {
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px !important;
+    background-color: var(--bg-dark-card) !important;
+}
+
+.swagger-ui section.models h4 {
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.swagger-ui .model-title {
+    color: var(--text-primary) !important;
+}
+
+.swagger-ui .model {
+    color: var(--text-secondary) !important;
+}

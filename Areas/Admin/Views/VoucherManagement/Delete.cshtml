@@ -1,0 +1,140 @@
+@model AspNetMvcApp.Models.Voucher
+@{
+    ViewData["Title"] = "Xóa Voucher";
+}
+
+<style>
+    .delete-card {
+        background: var(--bg-dark-card);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        border-radius: 16px;
+        padding: 2.5rem 2rem;
+        max-width: 550px;
+        margin: 0 auto;
+        box-shadow: var(--shadow-soft);
+        text-align: center;
+    }
+
+    .delete-icon {
+        font-size: 3.5rem;
+        color: #ef4444;
+        margin-bottom: 1.25rem;
+    }
+
+    .delete-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+    }
+
+    .delete-warning {
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+    }
+
+    .voucher-preview-box {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 2rem;
+        text-align: left;
+    }
+
+    .preview-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .preview-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .preview-label {
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .preview-value {
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .btn-delete-confirm {
+        background: #ef4444;
+        border: none;
+        color: #fff;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.92rem;
+        font-weight: 600;
+        border-radius: 10px;
+        cursor: pointer;
+        width: 100%;
+        transition: var(--transition-normal);
+    }
+
+    .btn-delete-confirm:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-cancel {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.88rem;
+        transition: var(--transition-normal);
+    }
+
+    .btn-cancel:hover {
+        color: var(--text-primary);
+    }
+</style>
+
+<div class="delete-card">
+    <div class="delete-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    
+    <h2 class="delete-title">Xác Nhận Xóa Voucher?</h2>
+    <p class="delete-warning">Hành động này không thể hoàn tác. Các khách hàng đang sử dụng mã này trong giỏ hàng sẽ không thể thanh toán bằng mã này nữa.</p>
+
+    <div class="voucher-preview-box">
+        <div class="preview-row">
+            <span class="preview-label">Mã Code:</span>
+            <span class="preview-value" style="font-family: monospace; font-size: 1rem; color: #ff9100;">@Model.Code</span>
+        </div>
+        <div class="preview-row">
+            <span class="preview-label">Mức Giảm Giá:</span>
+            <span class="preview-value">@Model.DiscountPercentage%</span>
+        </div>
+        <div class="preview-row">
+            <span class="preview-label">Hạn Sử Dụng:</span>
+            <span class="preview-value">@Model.ExpiryDate.ToString("dd/MM/yyyy")</span>
+        </div>
+        <div class="preview-row">
+            <span class="preview-label">Trạng Thái:</span>
+            <span class="preview-value">@(Model.IsActive ? "Kích hoạt" : "Tạm ngưng")</span>
+        </div>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        
+        <button type="submit" class="btn-delete-confirm">
+            <i class="fa-solid fa-trash-can"></i> Đồng Ý Xóa
+        </button>
+        
+        <a asp-action="Index" class="btn-cancel">
+            Hủy bỏ và quay lại
+        </a>
+    </form>
+</div>

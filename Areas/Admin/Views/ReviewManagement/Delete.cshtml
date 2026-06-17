@@ -1,0 +1,238 @@
+@model AspNetMvcApp.Models.ProductReview
+@{
+    ViewData["Title"] = "Xóa Đánh Giá";
+}
+
+<style>
+    .delete-card {
+        background: var(--bg-dark-card);
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        padding: 2rem;
+        max-width: 600px;
+        backdrop-filter: var(--glass-blur);
+    }
+
+    .delete-header {
+        margin-bottom: 1.75rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .delete-header h1 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #ef4444;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .delete-header p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin: 0.5rem 0 0;
+    }
+
+    .delete-warning {
+        background: rgba(239, 68, 68, 0.06);
+        border: 1px solid rgba(239, 68, 68, 0.15);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .delete-warning i {
+        color: #ef4444;
+        font-size: 1.15rem;
+        margin-top: 0.1rem;
+    }
+
+    .delete-warning-text {
+        font-size: 0.88rem;
+        color: #ef4444;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    .delete-info {
+        margin-bottom: 1.5rem;
+    }
+
+    .delete-row {
+        display: flex;
+        padding: 0.65rem 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .delete-row:last-child {
+        border-bottom: none;
+    }
+
+    .delete-label {
+        width: 130px;
+        flex-shrink: 0;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    .delete-value {
+        flex: 1;
+        font-size: 0.92rem;
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .stars-sm {
+        display: inline-flex;
+        gap: 2px;
+    }
+
+    .stars-sm .fa-star {
+        font-size: 0.88rem;
+    }
+
+    .stars-sm .fa-star.filled {
+        color: #f59e0b;
+    }
+
+    .stars-sm .fa-star.empty {
+        color: var(--border-light);
+    }
+
+    .delete-comment-box {
+        background: rgba(107, 114, 128, 0.06);
+        border: 1px solid rgba(107, 114, 128, 0.12);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 120px;
+        overflow-y: auto;
+    }
+
+    .delete-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .btn-cancel {
+        background: rgba(107, 114, 128, 0.1);
+        border: 1px solid rgba(107, 114, 128, 0.2);
+        color: var(--text-secondary);
+        padding: 0.65rem 1.25rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: var(--transition-fast);
+    }
+
+    .btn-cancel:hover {
+        background: rgba(107, 114, 128, 0.2);
+        color: var(--text-primary);
+    }
+
+    .btn-confirm-delete {
+        background: #ef4444;
+        border: none;
+        color: #fff;
+        padding: 0.65rem 1.5rem;
+        font-size: 0.88rem;
+        font-weight: 700;
+        border-radius: 10px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: var(--transition-fast);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-confirm-delete:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+    }
+</style>
+
+<div class="delete-card">
+    <div class="delete-header">
+        <h1>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Xác Nhận Xóa Đánh Giá
+        </h1>
+        <p>Bạn có chắc chắn muốn xóa đánh giá này? Hành động này không thể hoàn tác.</p>
+    </div>
+
+    <div class="delete-warning">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div class="delete-warning-text">
+            Đánh giá #@Model.Id sẽ bị xóa vĩnh viễn khỏi hệ thống. Điều này sẽ ảnh hưởng đến điểm đánh giá trung bình của sản phẩm.
+        </div>
+    </div>
+
+    <div class="delete-info">
+        <div class="delete-row">
+            <div class="delete-label">Mã đánh giá</div>
+            <div class="delete-value" style="font-weight: 700;">#@Model.Id</div>
+        </div>
+        <div class="delete-row">
+            <div class="delete-label">Sản phẩm</div>
+            <div class="delete-value" style="font-weight: 700; color: #00a651;">@Model.Product?.Name</div>
+        </div>
+        <div class="delete-row">
+            <div class="delete-label">Email</div>
+            <div class="delete-value">@Model.UserEmail</div>
+        </div>
+        <div class="delete-row">
+            <div class="delete-label">Số sao</div>
+            <div class="delete-value">
+                <div class="stars-sm">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <i class="fa-solid fa-star @(i <= Model.Rating ? "filled" : "empty")"></i>
+                    }
+                </div>
+                <span style="margin-left: 0.4rem; font-weight: 600;">(@Model.Rating/5)</span>
+            </div>
+        </div>
+        <div class="delete-row">
+            <div class="delete-label">Ngày tạo</div>
+            <div class="delete-value">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+        <div class="delete-row">
+            <div class="delete-label">Bình luận</div>
+            <div class="delete-value">
+                <div class="delete-comment-box">@Model.Comment</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="delete-actions">
+        <a asp-action="Index" class="btn-cancel">
+            <i class="fa-solid fa-arrow-left"></i> Hủy bỏ
+        </a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" style="margin: 0;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-confirm-delete">
+                <i class="fa-solid fa-trash-can"></i> Xác nhận xóa
+            </button>
+        </form>
+    </div>
+</div>
